@@ -12,7 +12,8 @@ fork of [react-input-mask](https://github.com/sanniassin/react-input-mask).
 **[Live demo](https://temirtator.github.io/react-input-mask-format/)** (with a playground to try any mask) ·
 **[Open in StackBlitz](https://stackblitz.com/github/Temirtator/react-input-mask-format/tree/master/examples/basic)**
 (a ready Vite + React project with presets, react-hook-form and the number, date and card fields) ·
-**[Changelog](CHANGELOG.md)**
+**[Changelog](CHANGELOG.md)** ·
+**[Discussions](https://github.com/Temirtator/react-input-mask-format/discussions)** (questions and ideas)
 
 ## Installation
 
