@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Demo: the playground keeps its settings in the address (`#playground?mask=aa-99&transform=uppercase`), and
+  "Copy link" copies it, so a mask can be shared or attached to an issue.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
