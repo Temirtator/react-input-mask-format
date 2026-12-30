@@ -6,7 +6,8 @@
 
 Input masking for React — dates, phones, cards, custom tokens, numbers, time, and ready-made
 country packs (Kazakhstan, Russia, Uzbekistan, Kyrgyzstan, Belarus, Tajikistan, Armenia, Azerbaijan; phones and
-postal codes for Georgia, Moldova, Ukraine, Turkmenistan). A maintained
+postal codes for Georgia, Moldova, Ukraine, Turkmenistan; phones for the US, Canada, Turkey, India, Poland, France,
+Spain, Switzerland, Portugal, Czechia and Denmark). A maintained
 fork of [react-input-mask](https://github.com/sanniassin/react-input-mask).
 
 **[Live demo](https://temirtator.github.io/react-input-mask-format/)** (with a playground to try any mask) ·
@@ -432,12 +433,47 @@ Ukrainian long-distance `8` is skipped when pasted or passed as `value`, but not
 numbers such as `800 …` start with 8. Typed key by key into an
 empty field, the country code is read as the operator code, as with `uzPhone`; pasting works.
 
+### Phones outside the CIS
+
+Phone masks for countries whose national numbers have one length. There are no documents or postal codes for
+these countries yet.
+
+| export | mask | example |
+| --- | --- | --- |
+| `usPhone`, `caPhone` | `+1 (999) 999-9999` (first digit 2–9) | `+1 (202) 555-0143` |
+| `trPhone` | `+90 (999) 999 99 99` (first digit 1–9) | `+90 (532) 123 45 67` |
+| `plPhone` | `+48 999 999 999` (first digit 1–9) | `+48 512 345 678` |
+| `frPhone` | `+33 9 99 99 99 99` (first digit 1–9) | `+33 6 12 34 56 78` |
+| `esPhone` | `+34 999 99 99 99` (first digit 4–9) | `+34 612 34 56 78` |
+| `inPhone` | `+91 99999 99999` (first digit 2–9) | `+91 98765 43210` |
+| `chPhone` | `+41 99 999 99 99` (first digit 2–9) | `+41 78 123 45 67` |
+| `ptPhone` | `+351 999 999 999` (first digit 1–9) | `+351 912 345 678` |
+| `czPhone` | `+420 999 999 999` (first digit 1–9) | `+420 601 123 456` |
+| `dkPhone` | `+45 99 99 99 99` (first digit 2–9) | `+45 32 12 34 56` |
+
+`caPhone` is the same object as `usPhone`: the United States and Canada share `+1` and the format.
+
+- A typed or pasted domestic `0` is skipped (`06 12 34 56 78` → `+33 6 12 34 56 78`, `0532 123 45 67` →
+  `+90 (532) 123 45 67`, `098765 43210` → `+91 98765 43210`), and so is a leading `1` in `usPhone`
+  (`1 (202) 555-0143`), since no number of these countries starts with that digit.
+- Pasted text and `value`s are read with or without the country code (`"919876543210"`, `"+91 98765 43210"`,
+  `"9876543210"`), as described in [Masks with a fixed prefix](#masks-with-a-fixed-prefix). Typed key by key
+  into an empty field, the country code is read as the start of the number (`48512…` → `+48 485 12…`), except
+  in `usPhone`; typed over the selected value, it is read as the code.
+- The grouping is the one used for mobile numbers. Landlines have the same number of digits and fit the mask,
+  but some are usually written in other groups (`+48 22 123 45 67`, `+351 21 123 4567`, `+91 11 2345 6789`).
+- A national number that starts with the digits of its own country code (`91234 56789` in India, `45 12 34 56`
+  in Denmark, `48 123 45 67` in Poland), pasted or passed as `value` without `+`, is read as the country code
+  and the start of a number. Pass such numbers with `+` and the code (`"+919123456789"`); typing them works.
+- Special numbers of another length do not fit: Turkish `444 …`, Indian `1800 …`, Polish and Czech short and
+  premium numbers.
+
 ### Phone with a country picker
 
-`phonePresets` maps ISO codes (`KZ`, `RU`, `UZ`, `KG`, `BY`, `TJ`, `AM`, `AZ`, `GE`, `MD`, `UA`, `TM`) to the
-phone presets. `detectPhoneCountry(text)` reads the country from an international number that starts with `+`
-or `00` (`+7 701…` → `KZ`, `+7 912…` → `RU`, `+998…` → `UZ`) and returns `undefined` for anything else, including
-domestic numbers. Together they switch the mask when a number of another country is pasted:
+`phonePresets` maps ISO codes (`KZ`, `RU`, `UZ`, `KG`, `BY`, `TJ`, `AM`, `AZ`, `GE`, `MD`, `UA`, `TM`, `US`, `CA`,
+`TR`, `PL`, `FR`, `ES`, `IN`, `CH`, `PT`, `CZ`, `DK`) to the phone presets. `detectPhoneCountry(text)` reads the country from an international number that starts with `+`
+or `00` (`+7 701…` → `KZ`, `+7 912…` → `RU`, `+998…` → `UZ`, `+1…` → `US`, also for Canadian numbers) and returns
+`undefined` for anything else, including domestic numbers and countries without a preset. Together they switch the mask when a number of another country is pasted:
 
 ```tsx
 import InputMask from "react-input-mask-format";

@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import InputMask, { useMask } from "../../src/index";
-import { kzIban, kzPlate, ruPhone, ruPlate, uzPhone, uzPlate, kgPhone, kzPhone, byPhone, byPersonalId, byIban, byPlate, tjPhone, amPhone, azPhone, azPostal, azFin, vin, gePhone, mdPhone, uaPhone, tmPhone } from "../../src/presets";
+import { kzIban, kzPlate, ruPhone, ruPlate, uzPhone, uzPlate, kgPhone, kzPhone, byPhone, byPersonalId, byIban, byPlate, tjPhone, amPhone, azPhone, azPostal, azFin, vin, gePhone, mdPhone, uaPhone, tmPhone, usPhone, trPhone, plPhone, frPhone, esPhone, inPhone, chPhone, ptPhone, czPhone, dkPhone } from "../../src/presets";
 import type { MaskPreset } from "../../src/presets";
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -734,7 +734,17 @@ describe.each([
   ["gePhone", gePhone, "0555123456", "+995 555 12 34 56", "995555123456", "+995 (555) 12-34-56", "+995 (995) 55-51-23"],
   ["mdPhone", mdPhone, "069123456", "+373 69 123 456", "37369123456", "+373 (69) 123-456", "+373 (37) 369-123"],
   ["uaPhone", uaPhone, "0671234567", "+38 (067) 123-45-67", "380671234567", "+380 (67) 123-45-67", "+380 (38) 067-12-34"],
-  ["tmPhone", tmPhone, "865123456", "8 65 12 34 56", "99365123456", "+993 (65) 12-34-56", "+993 (36) 51-23-45"]
+  ["tmPhone", tmPhone, "865123456", "8 65 12 34 56", "99365123456", "+993 (65) 12-34-56", "+993 (36) 51-23-45"],
+  ["usPhone", usPhone, "12025550143", "1 (202) 555-0143", "12025550143", "+1 (202) 555-0143", "+1 (202) 555-0143"],
+  ["trPhone", trPhone, "05321234567", "0532 123 45 67", "905321234567", "+90 (532) 123 45 67", "+90 (905) 321 23 45"],
+  ["plPhone", plPhone, "512345678", "512-345-678", "48512345678", "+48 512 345 678", "+48 485 123 456"],
+  ["frPhone", frPhone, "0612345678", "06 12 34 56 78", "33612345678", "+33 6 12 34 56 78", "+33 3 36 12 34 56"],
+  ["esPhone", esPhone, "612345678", "612 345 678", "34612345678", "+34 612 34 56 78", "+34 461 23 45 67"],
+  ["inPhone", inPhone, "09876543210", "098765 43210", "919876543210", "+91 98765 43210", "+91 91987 65432"],
+  ["chPhone", chPhone, "0781234567", "078 123 45 67", "41781234567", "+41 78 123 45 67", "+41 41 781 23 45"],
+  ["ptPhone", ptPhone, "912345678", "+351 912 345 678", "351912345678", "+351 912 345 678", "+351 351 912 345"],
+  ["czPhone", czPhone, "601123456", "+420 601 123 456", "420601123456", "+420 601 123 456", "+420 420 601 123"],
+  ["dkPhone", dkPhone, "32123456", "+45 32 12 34 56", "4532123456", "+45 32 12 34 56", "+45 45 32 12 34"]
 ] as const)("%s on InputMask", (_name, preset, typed, pasted, codeTyped, expected, codeTypedResult) => {
   it("formats a typed domestic or national number", async () => {
     const user = userEvent.setup();
@@ -761,5 +771,58 @@ describe.each([
     await user.click(input);
     await user.keyboard(codeTyped);
     expect(input.value).toBe(codeTypedResult);
+  });
+});
+
+describe.each([
+  ["usPhone", usPhone, "12025550143", "+1 (202) 555-0143"],
+  ["trPhone", trPhone, "905321234567", "+90 (532) 123 45 67"],
+  ["plPhone", plPhone, "48512345678", "+48 512 345 678"],
+  ["frPhone", frPhone, "33612345678", "+33 6 12 34 56 78"],
+  ["esPhone", esPhone, "34612345678", "+34 612 34 56 78"],
+  ["inPhone", inPhone, "919876543210", "+91 98765 43210"],
+  ["chPhone", chPhone, "41781234567", "+41 78 123 45 67"],
+  ["ptPhone", ptPhone, "351912345678", "+351 912 345 678"],
+  ["czPhone", czPhone, "420601123456", "+420 601 123 456"],
+  ["dkPhone", dkPhone, "4532123456", "+45 32 12 34 56"]
+] as const)("%s retyped over a selection", (name, preset, digits, expected) => {
+  it.each([
+    ["the whole value selected, with +", true, "+"],
+    ["the whole value selected, without +", true, ""],
+    ["the caret at the start, with +", false, "+"],
+    ["the caret at the start, without +", false, ""]
+  ] as const)("%s: the country code typed key by key walks the prefix", async (_case, all, plus) => {
+    const user = userEvent.setup();
+    render(<InputMask {...preset} data-testid="phone" />);
+    const input = screen.getByTestId("phone") as HTMLInputElement;
+    await user.click(input);
+    input.setSelectionRange(0, all ? input.value.length : 0);
+    await user.keyboard(plus + digits);
+    expect(input.value).toBe(expected);
+  });
+
+  it("keeps the caret in the prefix after the first key of the code, or right after a one-digit code", async () => {
+    const user = userEvent.setup();
+    render(<InputMask {...preset} data-testid="phone" />);
+    const input = screen.getByTestId("phone") as HTMLInputElement;
+    await user.click(input);
+    input.setSelectionRange(0, input.value.length);
+    await user.keyboard(digits[0]);
+    expect(input.selectionStart).toBe(name === "usPhone" ? 4 : 2);
+  });
+});
+
+describe.each([
+  ["inPhone", inPhone, "9123456789", "+91 91234 56789"],
+  ["dkPhone", dkPhone, "45223344", "+45 45 22 33 44"],
+  ["plPhone", plPhone, "481234567", "+48 481 234 567"]
+] as const)("%s with a national number that starts with the country code", (_name, preset, typed, expected) => {
+  it("keeps every digit when typed into an empty field", async () => {
+    const user = userEvent.setup();
+    render(<InputMask {...preset} data-testid="phone" />);
+    const input = screen.getByTestId("phone") as HTMLInputElement;
+    await user.click(input);
+    await user.keyboard(typed);
+    expect(input.value).toBe(expected);
   });
 });
