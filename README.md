@@ -257,6 +257,23 @@ formatMask("7011234567", kzPhone);          // "+7 (701) 123-45-67"
 isMaskComplete("+7 (701) 123-45-6_", kzPhone); // false
 ```
 
+`unformatMask(value, preset)` is the way back: only the characters typed into the slots, without the fixed
+characters and placeholders, for storing or sending a clean value.
+
+```ts
+import { unformatMask } from "react-input-mask-format";
+import { ruSnils } from "react-input-mask-format/presets";
+
+unformatMask("12/05/2024", { mask: "99/99/9999" }); // "12052024"
+unformatMask("123-456-789 01", ruSnils);            // "12345678901"
+unformatMask("12/0_/____", { mask: "99/99/9999" }); // "120"
+unformatMask("+7 (701) 123-45-67", kzPhone);        // "011234567"
+```
+
+Fixed digits of the mask are fixed characters too, so they are left out: `kzPhone` is `+7 (7__) ___-__-__` and
+gives the nine typed digits. For a phone in international form, strip the formatting of a complete value instead:
+`value.replace(/[^\d+]/g, "")` → `"+77011234567"`.
+
 ## Presets
 
 Ready-made configs in a separate, tree-shakable entry point. Spread them into `<InputMask>`:

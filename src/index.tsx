@@ -334,7 +334,7 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
 
 export { defaultFormatChars, extendedFormatChars } from "./constants";
 export { useMask } from "./use-mask";
-export { formatMask, isMaskComplete } from "./mask-helpers";
+export { formatMask, isMaskComplete, unformatMask } from "./mask-helpers";
 export type {
   InputMaskProps,
   InputState,
