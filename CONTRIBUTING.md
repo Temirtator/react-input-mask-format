@@ -10,6 +10,7 @@ Node 22 and npm:
 npm ci
 npx playwright install chromium firefox   # for the e2e tests
 npm run demo                               # demo at http://localhost:5173/react-input-mask-format/
+npm run docs:dev                           # docs site, generated from README.md (docs-site/generate.mjs)
 ```
 
 ## Checks

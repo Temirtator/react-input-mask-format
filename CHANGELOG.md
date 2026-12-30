@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- A documentation site at https://temirtator.github.io/react-input-mask-format/docs/: the README split into pages
+  with a sidebar and search. It is generated from `README.md`, which stays the only source.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.

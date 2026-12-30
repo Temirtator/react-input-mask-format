@@ -18,3 +18,5 @@ smoke/**/*.tgz
 smoke/next/.next
 smoke/next/next-env.d.ts
 coverage
+docs-site/pages
+docs-site/.vitepress/cache
