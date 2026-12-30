@@ -11,8 +11,13 @@ import { gePhone } from "./ge";
 import { mdPhone } from "./md";
 import { uaPhone } from "./ua";
 import { tmPhone } from "./tm";
+import {
+  usPhone, caPhone, trPhone, plPhone, frPhone, esPhone, inPhone, chPhone, ptPhone, czPhone, dkPhone
+} from "./world";
 
-export type PhoneCountry = "KZ" | "RU" | "UZ" | "KG" | "BY" | "TJ" | "AM" | "AZ" | "GE" | "MD" | "UA" | "TM";
+export type PhoneCountry =
+  | "KZ" | "RU" | "UZ" | "KG" | "BY" | "TJ" | "AM" | "AZ" | "GE" | "MD" | "UA" | "TM"
+  | "US" | "CA" | "TR" | "PL" | "FR" | "ES" | "IN" | "CH" | "PT" | "CZ" | "DK";
 
 export const phonePresets: Record<PhoneCountry, MaskPreset> = {
   KZ: kzPhone,
@@ -26,12 +31,25 @@ export const phonePresets: Record<PhoneCountry, MaskPreset> = {
   GE: gePhone,
   MD: mdPhone,
   UA: uaPhone,
-  TM: tmPhone
+  TM: tmPhone,
+  US: usPhone,
+  CA: caPhone,
+  TR: trPhone,
+  PL: plPhone,
+  FR: frPhone,
+  ES: esPhone,
+  IN: inPhone,
+  CH: chPhone,
+  PT: ptPhone,
+  CZ: czPhone,
+  DK: dkPhone
 };
 
 const CODES: Array<[string, PhoneCountry]> = [
   ["373", "MD"], ["374", "AM"], ["375", "BY"], ["380", "UA"], ["992", "TJ"], ["993", "TM"],
-  ["994", "AZ"], ["995", "GE"], ["996", "KG"], ["998", "UZ"], ["7", "RU"]
+  ["994", "AZ"], ["995", "GE"], ["996", "KG"], ["998", "UZ"], ["7", "RU"],
+  ["351", "PT"], ["420", "CZ"], ["33", "FR"], ["34", "ES"], ["41", "CH"], ["45", "DK"], ["48", "PL"],
+  ["90", "TR"], ["91", "IN"], ["1", "US"]
 ];
 
 export function detectPhoneCountry(value: string): PhoneCountry | undefined {

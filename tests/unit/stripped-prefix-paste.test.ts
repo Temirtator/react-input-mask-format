@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import MaskUtils from "../../src/core/mask";
-import { tmPhone, kzPhone } from "../../src/presets";
+import { tmPhone, kzPhone, usPhone, frPhone } from "../../src/presets";
 import type { MaskPreset } from "../../src/presets";
 
 function pasteOverAll(preset: MaskPreset, text: string) {
@@ -18,6 +18,9 @@ describe("pasting +country code with digits no slot accepts", () => {
     ["tmPhone + spaced 9", tmPhone, "+993 9", "+993 (__) __-__-__", 6],
     ["tmPhone + 8", tmPhone, "+9938", "+993 (__) __-__-__", 6],
     ["tmPhone + valid digits", tmPhone, "+99365", "+993 (65) __-__-__", 10],
+    ["usPhone + 1", usPhone, "+11", "+1 (___) ___-____", 4],
+    ["usPhone + valid digits", usPhone, "+1202", "+1 (202) ___-____", 9],
+    ["frPhone + 0", frPhone, "+330", "+33 _ __ __ __ __", 4],
     ["kzPhone full number", kzPhone, "+77012345678", "+7 (701) 234-56-78", 18]
   ])("%s leaves the caret after the prefix", (_name, preset, text, value, caret) => {
     const result = pasteOverAll(preset, text);

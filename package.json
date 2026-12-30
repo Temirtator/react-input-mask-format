@@ -29,6 +29,12 @@
     "moldova",
     "ukraine",
     "turkmenistan",
+    "usa",
+    "turkey",
+    "india",
+    "poland",
+    "france",
+    "spain",
     "unp",
     "voen",
     "date",
@@ -207,7 +213,7 @@
     },
     {
       "path": "dist/presets.js",
-      "limit": "1.9 KB"
+      "limit": "2.1 KB"
     },
     {
       "path": "dist/validators.js",
