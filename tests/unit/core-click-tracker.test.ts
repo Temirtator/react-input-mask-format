@@ -19,7 +19,7 @@ afterEach(() => {
 describe("watchClick", () => {
   it("calls back on a quick click that leaves a caret", () => {
     const input = setup("+7 (777) ___-__-__");
-    const onQuickClick = vi.fn();
+    const onQuickClick = vi.fn(() => false);
     watchClick(input, { clientX: 10, clientY: 10 }, onQuickClick);
     input.focus();
     input.setSelectionRange(3, 3);
@@ -27,9 +27,27 @@ describe("watchClick", () => {
     expect(onQuickClick).toHaveBeenCalledTimes(1);
   });
 
+  it("cancels the mouseup when the callback keeps a selection, so Safari does not collapse it", () => {
+    const input = setup("+7 (777) ___-__-__");
+    watchClick(input, { clientX: 10, clientY: 10 }, () => true);
+    input.focus();
+    const event = new MouseEvent("mouseup", { clientX: 10, clientY: 10, cancelable: true });
+    document.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it("leaves the mouseup alone when the callback sets a caret", () => {
+    const input = setup("+7 (777) ___-__-__");
+    watchClick(input, { clientX: 10, clientY: 10 }, () => false);
+    input.focus();
+    const event = new MouseEvent("mouseup", { clientX: 10, clientY: 10, cancelable: true });
+    document.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("ignores a mouseup when the input did not get focus", () => {
     const input = setup("+7 (777) ___-__-__");
-    const onQuickClick = vi.fn();
+    const onQuickClick = vi.fn(() => false);
     watchClick(input, { clientX: 10, clientY: 10 }, onQuickClick);
     mouseUp(10, 10);
     expect(onQuickClick).not.toHaveBeenCalled();
@@ -37,7 +55,7 @@ describe("watchClick", () => {
 
   it("ignores a drag", () => {
     const input = setup("+7 (777) ___-__-__");
-    const onQuickClick = vi.fn();
+    const onQuickClick = vi.fn(() => false);
     watchClick(input, { clientX: 10, clientY: 10 }, onQuickClick);
     input.focus();
     input.setSelectionRange(3, 3);

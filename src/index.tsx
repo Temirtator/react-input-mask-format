@@ -185,10 +185,9 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
     if (input && !isInputFocused(input) && !maskUtils.isValueFilled(value)) {
       watchClick(input, event, () => {
         const lastState = getLastInputState();
-        setInputState({
-          ...lastState,
-          selection: decideClickSelection(config, lastState.value, getInputSelection(input))
-        });
+        const selection = decideClickSelection(config, lastState.value, getInputSelection(input));
+        setInputState({ ...lastState, selection });
+        return selection.start !== selection.end;
       });
     }
 

@@ -197,6 +197,13 @@
     }
   },
   "sideEffects": false,
+  "browserslist": [
+    "chrome >= 80",
+    "edge >= 80",
+    "firefox >= 74",
+    "safari >= 13.1",
+    "ios_saf >= 13.4"
+  ],
   "files": [
     "dist"
   ],

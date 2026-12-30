@@ -63,7 +63,6 @@ jobs:
 
   e2e-webkit:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -118,7 +117,7 @@ jobs:
 
   pages-build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-    needs: [checks, test, e2e, smoke]
+    needs: [checks, test, e2e, e2e-webkit, smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: read

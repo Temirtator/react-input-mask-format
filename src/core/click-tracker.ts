@@ -4,7 +4,7 @@ import { isInputFocused } from "../utils/input";
 export function watchClick(
   input: HTMLInputElement,
   event: { clientX: number; clientY: number },
-  onQuickClick: () => void
+  onQuickClick: () => boolean
 ): void {
   const inputDocument = getElementDocument(input);
   if (!inputDocument) {
@@ -23,8 +23,8 @@ export function watchClick(
     const deltaY = Math.abs(mouseUpEvent.clientY - mouseDownY);
     const axisDelta = Math.max(deltaX, deltaY);
     const timeDelta = new Date().getTime() - mouseDownTime;
-    if ((axisDelta <= 10 && timeDelta <= 200) || (axisDelta <= 5 && timeDelta <= 300)) {
-      onQuickClick();
+    if (((axisDelta <= 10 && timeDelta <= 200) || (axisDelta <= 5 && timeDelta <= 300)) && onQuickClick()) {
+      mouseUpEvent.preventDefault();
     }
   };
 
