@@ -21,6 +21,9 @@
 - Demo: the playground keeps its settings in the address (`#playground?mask=aa-99&transform=uppercase`), and
   "Copy link" copies it, so a mask can be shared or attached to an issue.
 - A short guide in Russian, `README.ru.md`, linked from the top of the README.
+- README: recipes for validating masked fields with Zod, Valibot and Yup schemas (`isMaskComplete` and the
+  validators as checks, a phone stored as digits, a number field with `z.number()`), with `zodResolver` for
+  react-hook-form.
 
 ## 3.0.0
 
