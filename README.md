@@ -22,6 +22,14 @@ npm install react-input-mask-format
 
 Requires React 17 or later and an ES2020 environment (Chrome 80, Firefox 74, Safari 13.1, Node 14 or newer).
 
+### Supported browsers
+
+Every change is tested in CI in the current Chromium, Firefox and WebKit (the engine of Safari on macOS and iOS):
+typing, deleting, paste, autofill, caret and selection. Older versions down to Chrome 80, Edge 80, Firefox 74 and
+Safari 13.1 (iOS 13.4) run the published ES2020 code but are not tested. One exception: `formatNumber` of a
+JavaScript number of `1e21` or more uses `BigInt`, which Safari has from 14. IME composition is tested in Chromium
+only.
+
 Works with server rendering and the Next.js App Router. Under the `react-server` export condition, which React Server
 Components bundlers use, the component entries (`react-input-mask-format`, `/number`, `/time`, `/date`, `/card`)
 resolve to a `"use client"` boundary, so a Server Component can render them; event handlers such as `onChange` still

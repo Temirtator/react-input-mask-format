@@ -8,7 +8,7 @@ Node 22 and npm:
 
 ```sh
 npm ci
-npx playwright install chromium firefox   # for the e2e tests
+npx playwright install chromium firefox webkit   # for the e2e tests
 npm run demo                               # demo at http://localhost:5173/react-input-mask-format/
 ```
 
@@ -21,7 +21,7 @@ npm run lint
 npm run typecheck
 npm test              # unit, component and property tests (vitest, jsdom)
 npm run build && npm run size
-npm run test:e2e      # Chromium and Firefox against the demo
+npm run test:e2e      # Chromium, Firefox and WebKit against the demo
 ```
 
 - **Property tests** (`tests/property`, fast-check) run 100 cases per property by default. Run more after a

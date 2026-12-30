@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Safari: a field that selects its text on focus (`onFocus={(e) => e.target.select()}`) keeps the selection after
+  a click on a partly filled value. Before, Safari collapsed it at the end of the click and left the caret after
+  the placeholder (`+7 (701) ___-__-__|`), so the next key did not replace the value. Chrome and Firefox already
+  kept the selection.
+
+### Changed
+- The e2e suite runs in WebKit as a required CI job, next to Chromium and Firefox, and the README lists the
+  supported browsers. `package.json` has a matching `browserslist`.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
