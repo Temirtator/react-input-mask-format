@@ -24,7 +24,7 @@
 использует `findDOMNode`, который убрали в React 19. Здесь:
 
 - React 17–19, без `defaultProps` и `findDOMNode`, работает в StrictMode
-- TypeScript, ноль зависимостей, ESM + CJS, отдельные точки входа, которые хорошо tree-shake'ятся
+- TypeScript, ноль зависимостей, ESM + CJS, отдельные точки входа — в бандл попадает только то, что импортировано
 - API совместим с `react-input-mask` v2 и v3-alpha — можно заменить импорт
   ([миграция](README.md#migrating-from-react-input-mask))
 - свой компонент в `children` снова работает
