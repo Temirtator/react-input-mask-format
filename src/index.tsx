@@ -11,6 +11,7 @@ import { resolveMaskConfig } from "./core/config";
 import type { MaskConfig } from "./core/config";
 import { decideChange, decideFocus, decideBlur, decideClickSelection, formatDefaultValue } from "./core/decide";
 import { watchClick } from "./core/click-tracker";
+import { syncValidity } from "./core/validity";
 import { component } from "./utils/component";
 import type { InputMaskProps, InputState } from "./types";
 
@@ -28,6 +29,7 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
     maskChar,
     formatChars,
     beforeMaskedValueChange,
+    incompleteMessage,
     ...restProps
   } = props;
 
@@ -43,7 +45,9 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
     beforeMaskedStateChange: beforeMaskedStateChangeProp,
     beforeMaskedValueChange
   });
-  const config: MaskConfig = { maskUtils, maskPlaceholder, alwaysShowMask, beforeMaskedStateChange };
+  const config: MaskConfig = {
+    maskUtils, maskPlaceholder, alwaysShowMask, beforeMaskedStateChange, incompleteMessage
+  };
 
   const isMasked = !!mask;
   const isEditable = !restProps.disabled && !restProps.readOnly;
@@ -54,10 +58,24 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
   const {
     inputRef,
     getInputState,
-    setInputState,
+    setInputState: writeInputState,
     getLastInputState
   } = useInputState(initialValue, isMasked);
   const getInputElement = useInputElement(inputRef);
+
+  const validatedRef = useRef<HTMLInputElement | null>(null);
+
+  function checkValidity(): void {
+    if (isMasked) {
+      validatedRef.current = getInputElement();
+    }
+    syncValidity(validatedRef.current, config);
+  }
+
+  function setInputState(state: InputState): void {
+    writeInputState(state);
+    checkValidity();
+  }
   const compositionRef = useRef<InputState | null>(null);
   const composingTextRef = useRef<string | null>(null);
   const composedRef = useRef(false);
@@ -171,6 +189,8 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
       if (newInputState.value !== currentState.value && props.onChange) {
         props.onChange(event as unknown as React.ChangeEvent<HTMLInputElement>);
       }
+    } else {
+      checkValidity();
     }
 
     if (props.onBlur) {
@@ -220,6 +240,8 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
   }
 
   const lastSelection = getLastInputState().selection;
+
+  useIsomorphicLayoutEffect(checkValidity);
 
   useIsomorphicLayoutEffect(() => {
     if (isMasked && isControlled && !compositionRef.current) {

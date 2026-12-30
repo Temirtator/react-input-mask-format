@@ -144,6 +144,53 @@ function PhoneHookField() {
   return <input ref={ref} data-testid="kzPhone-hook" style={fieldStyle} />;
 }
 
+function RequiredForm() {
+  const [status, setStatus] = useState("");
+  return (
+    <form
+      data-testid="validity-form"
+      onSubmit={e => {
+        e.preventDefault();
+        setStatus(`sent ${new FormData(e.currentTarget).get("phone")}`);
+      }}
+      onInvalid={e => setStatus((e.target as HTMLInputElement).validationMessage)}
+      onInput={() => setStatus("")}
+      onReset={() => setStatus("")}
+      style={{ display: "flex", alignItems: "center", gap: 8 }}
+    >
+      <InputMask
+        {...kzPhone}
+        name="phone"
+        required
+        incompleteMessage="Enter all 10 digits of the number"
+        data-testid="validity-phone"
+        style={fieldStyle}
+      />
+      <button
+        type="submit"
+        data-testid="validity-submit"
+        style={{
+          fontFamily: "ui-monospace, monospace", fontSize: 12, fontWeight: 700, cursor: "pointer",
+          padding: "8px 14px", borderRadius: 7, border: `1px solid ${gold}`, background: gold, color: bg
+        }}
+      >
+        Send
+      </button>
+      <button
+        type="reset"
+        data-testid="validity-reset"
+        style={{
+          fontFamily: "ui-monospace, monospace", fontSize: 12, cursor: "pointer", padding: "8px 14px",
+          borderRadius: 7, border: `1px solid ${line}`, background: "transparent", color: dim
+        }}
+      >
+        Reset
+      </button>
+      <span data-testid="validity-status" style={{ color: dim, fontSize: 12, minWidth: 190 }}>{status || "—"}</span>
+    </form>
+  );
+}
+
 function NumericHookField() {
   const ref = useNumberFormat({ thousandSeparator: " " });
   return <input ref={ref} data-testid="numeric-hook" style={fieldStyle} />;
@@ -399,6 +446,11 @@ function App() {
           <div style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: dim }}>Hook API · useMask</div>
           <Row label="useMask" sub="ref on your own <input>"><UseMaskField /></Row>
           <Row label="Phone hook" sub="useMask(kzPhone)"><PhoneHookField /></Row>
+        </section>
+
+        <section style={{ display: "grid", gap: 9 }}>
+          <div style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: dim }}>Form validation · incompleteMessage</div>
+          <Row label="Required" sub="required + incompleteMessage"><RequiredForm /></Row>
         </section>
 
         <section style={{ display: "grid", gap: 9 }}>

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `incompleteMessage` on `InputMask` and `useMask`: the browser treats a partly filled field as invalid, with that
+  text as the validation message (`setCustomValidity`), so the form is not submitted and `:invalid` matches. With
+  `required`, a field that shows only its template or prefix is invalid too, which the native check lets through.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.

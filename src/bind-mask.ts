@@ -2,6 +2,7 @@ import type { MaskConfig } from "./core/config";
 import { decideChange, decideFocus, decideBlur, decideClickSelection, decideUpdate, formatDefaultValue } from "./core/decide";
 import { createSelectionTracker } from "./core/selection-tracker";
 import { watchClick } from "./core/click-tracker";
+import { syncValidity } from "./core/validity";
 import type { InputState } from "./types";
 import { getInputSelection, setInputSelection, isInputFocused } from "./utils/input";
 import { setNativeValue } from "./set-native-value";
@@ -34,6 +35,7 @@ export function createMaskController(config: MaskConfig): MaskController {
     if (selection.start !== null && selection.end !== null) {
       tracker.set(selection);
     }
+    syncValidity(input, config);
     // JSDOM-ONLY: resync @testing-library/user-event v14's shadow-value cache.
     // setNativeValue() above bypasses React's value tracker so the consumer's
     // onChange fires with the masked value on the same bubbling event. That same
@@ -108,6 +110,7 @@ export function createMaskController(config: MaskConfig): MaskController {
       });
     } else {
       lastValue = input!.value;
+      syncValidity(input, config);
     }
   }
 
@@ -128,6 +131,8 @@ export function createMaskController(config: MaskConfig): MaskController {
     const nextState = isMasked() && decideBlur(config, getInputState(), lastValue);
     if (nextState) {
       setInputState(nextState);
+    } else {
+      syncValidity(input, config);
     }
   }
 
@@ -142,12 +147,14 @@ export function createMaskController(config: MaskConfig): MaskController {
   }
 
   function format(): void {
-    if (!isMasked()) return;
-    const formatted = formatDefaultValue(config, input!.value);
-    if (formatted || config.alwaysShowMask) {
-      setNativeValue(input!, formatted);
-      lastValue = formatted;
+    if (isMasked()) {
+      const formatted = formatDefaultValue(config, input!.value);
+      if (formatted || config.alwaysShowMask) {
+        setNativeValue(input!, formatted);
+        lastValue = formatted;
+      }
     }
+    syncValidity(input, config);
   }
 
   function handleReset(): void {
@@ -184,6 +191,7 @@ export function createMaskController(config: MaskConfig): MaskController {
       input.removeEventListener("focusin", handleFocus);
       input.removeEventListener("blur", handleBlur);
       input.removeEventListener("mousedown", handleMouseDown);
+      syncValidity(input, null);
     }
     input = null;
     watchForm();
@@ -199,6 +207,7 @@ export function createMaskController(config: MaskConfig): MaskController {
         setInputState(nextState);
       }
     }
+    syncValidity(input, config);
   }
 
   return { bind, unbind, update };

@@ -63,6 +63,11 @@ export interface InputMaskProps
   transform?: Transform;
   /** Custom input component. */
   children?: React.ReactElement;
+  /**
+   * Makes the field invalid for the browser (`setCustomValidity`) with this message while the mask is
+   * partly filled, and while it is empty if the input is `required`.
+   */
+  incompleteMessage?: string;
   /** @deprecated Use maskPlaceholder. */
   maskChar?: string | null;
   /**
@@ -88,6 +93,11 @@ export interface UseMaskOptions {
   transform?: Transform;
   /** Modify masked value and cursor position before they are applied. */
   beforeMaskedStateChange?: BeforeMaskedStateChangeFn;
+  /**
+   * Makes the field invalid for the browser (`setCustomValidity`) with this message while the mask is
+   * partly filled, and while it is empty if the input is `required`.
+   */
+  incompleteMessage?: string;
   /** @deprecated Use beforeMaskedStateChange. */
   beforeMaskedValueChange?: BeforeMaskedValueChangeFn;
 }
