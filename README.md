@@ -578,6 +578,38 @@ or `floatValue` that `onValueChange` reported can be passed back as is. For a ca
 (`"1234.5"` from an API) pass a number, or set `valueIsNumericString` so `NumberFormat` reads it with a `.`
 decimal whatever the separators are.
 
+### Separators and currency sign of a locale
+
+`numberLocale(locale, options)` reads the separators, the currency sign and its place, and the number of
+fraction digits from `Intl.NumberFormat`, and returns them as the options above:
+
+```tsx
+import { NumberFormat, numberLocale, formatNumber } from "react-input-mask-format/number";
+
+const euro = numberLocale("de-DE", { currency: "EUR" });
+// { thousandSeparator: ".", decimalSeparator: ",", prefix: "", suffix: " €", decimalScale: 2, fixedDecimalScale: true }
+
+<NumberFormat {...euro} value={value ?? ""} onValueChange={({ floatValue }) => setValue(floatValue)} />
+// typing "1234,5" → "1.234,50 €", floatValue 1234.5
+
+formatNumber(1234.5, numberLocale("en-US", { currency: "USD" })); // "$1,234.50"
+formatNumber(1234.5, numberLocale("ru-RU", { currency: "RUB" })); // "1 234,50 ₽"
+formatNumber(1234, numberLocale("ja-JP", { currency: "JPY" })); // "￥1,234"
+formatNumber(12.5, numberLocale("fr-FR", { percent: true })); // "12,5 %"
+```
+
+Options: `currency` (an ISO 4217 code), `currencyDisplay` (`"symbol"`, `"narrowSymbol"`, `"code"` or `"name"`),
+`percent` (adds the locale's percent sign; the number is not multiplied by 100). Without a locale the browser's
+own is used, which differs between the server and the client, so pass one when you render on the server. Call it
+outside the component or in `useMemo`: it creates two `Intl.NumberFormat` objects.
+
+The spaces come from `Intl` as they are: `ru-RU`, `fr-FR` and others group with a no-break space (`U+00A0` or
+`U+202F`) and put one before the currency sign, so compare `formattedValue` with that in mind or use `value` /
+`floatValue`. Differences from `Intl.NumberFormat`: digits are always `0-9` (also for `ar-EG` or `fa-IR`), groups
+are always of three (`en-IN` gives `1,234,567`, not `12,34,567`) and start at four digits (`es-ES` gives
+`1.234,50 €`, `Intl` gives `1234,50 €`), a negative number has its minus right before the digits, and the
+fraction is cut, not rounded.
+
 ## Time — `react-input-mask-format/time`
 
 24-hour `HH:MM` input.

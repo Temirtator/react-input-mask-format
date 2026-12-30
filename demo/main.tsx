@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import InputMask, { useMask } from "react-input-mask-format";
 import { extendedFormatChars } from "react-input-mask-format";
@@ -24,7 +24,7 @@ import {
   isValidAmPsn, isValidAmTin, isValidAmAccount,
   isValidAzVoen, isValidAzIban, isValidAzFin, isValidVin, isValidIban
 } from "react-input-mask-format/validators";
-import { NumberFormat, useNumberFormat } from "react-input-mask-format/number";
+import { NumberFormat, useNumberFormat, numberLocale } from "react-input-mask-format/number";
 import { TimeFormat, useTimeFormat } from "react-input-mask-format/time";
 import { DateFormat, useDateFormat } from "react-input-mask-format/date";
 import {
@@ -147,6 +147,37 @@ function PhoneHookField() {
 function NumericHookField() {
   const ref = useNumberFormat({ thousandSeparator: " " });
   return <input ref={ref} data-testid="numeric-hook" style={fieldStyle} />;
+}
+
+const LOCALES: Array<[string, string]> = [
+  ["en-US", "USD"], ["de-DE", "EUR"], ["fr-FR", "EUR"], ["ru-RU", "RUB"], ["kk-KZ", "KZT"], ["ja-JP", "JPY"],
+  ["pt-BR", "BRL"], ["tr-TR", "TRY"]
+];
+
+function LocaleCurrencyField() {
+  const [index, setIndex] = useState(1);
+  const [value, setValue] = useState<number | undefined>(1234567.5);
+  const [locale, currency] = LOCALES[index];
+  const options = useMemo(() => numberLocale(locale, { currency }), [locale, currency]);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <select
+        value={index}
+        onChange={e => setIndex(Number(e.target.value))}
+        data-testid="locale-select"
+        style={{ ...fieldStyle, width: 130 }}
+      >
+        {LOCALES.map(([code, money], i) => <option key={code} value={i}>{code} · {money}</option>)}
+      </select>
+      <NumberFormat
+        {...options}
+        value={value ?? ""}
+        onValueChange={v => setValue(v.floatValue)}
+        data-testid="locale-currency" style={fieldStyle}
+      />
+      <span data-testid="locale-currency-value" style={{ color: dim, fontSize: 12, minWidth: 80 }}>{value ?? "—"}</span>
+    </div>
+  );
 }
 
 function TimeHookField() {
@@ -412,6 +443,7 @@ function App() {
             />
           </Row>
           <Row label="Raw hook" sub="useNumberFormat · space"><NumericHookField /></Row>
+          <Row label="By locale" sub="numberLocale(locale, { currency })"><LocaleCurrencyField /></Row>
         </section>
 
         <section style={{ display: "grid", gap: 9 }}>
