@@ -212,3 +212,8 @@ for (const c of [
     await expect(input).toHaveValue(c.expected);
   });
 }
+
+test("the demo shows the version of the package it was built from", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("version")).toHaveText(/^v\d+\.\d+\.\d+/);
+});
