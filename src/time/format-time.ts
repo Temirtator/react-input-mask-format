@@ -4,30 +4,29 @@ import { toAsciiDigits } from "../utils/ascii-digits";
 export interface TimeParts {
   hours: string;
   minutes: string;
+  seconds: string;
 }
 
-export function tokenizeTime(raw: string | number): TimeParts {
-  const digits = toAsciiDigits(String(raw ?? "")).replace(/\D/g, "").slice(0, 4);
-  let hours = digits.slice(0, 2);
-  let minutes = digits.slice(2, 4);
-  if (hours.length === 2) {
-    hours = String(Math.min(parseInt(hours, 10), 23)).padStart(2, "0");
-  }
-  if (minutes.length === 2) {
-    minutes = String(Math.min(parseInt(minutes, 10), 59)).padStart(2, "0");
-  }
-  return { hours, minutes };
+function clamp(pair: string, max: number): string {
+  return pair.length === 2 ? String(Math.min(parseInt(pair, 10), max)).padStart(2, "0") : pair;
 }
 
-export function buildFormatted(parts: TimeParts, separator: string): string {
+export function tokenizeTime(raw: string | number, seconds?: boolean): TimeParts {
+  const digits = toAsciiDigits(String(raw ?? "")).replace(/\D/g, "");
+  return {
+    hours: clamp(digits.slice(0, 2), 23),
+    minutes: clamp(digits.slice(2, 4), 59),
+    seconds: seconds ? clamp(digits.slice(4, 6), 59) : ""
+  };
+}
+
+export function buildFormatted(parts: TimeParts, separator: string, seconds?: boolean): string {
   const { hours, minutes } = parts;
-  if (hours === "") return "";
   if (hours.length < 2) return hours;
-  if (minutes === "") return hours + separator;
-  return hours + separator + minutes;
+  if (!seconds || minutes.length < 2) return hours + separator + minutes;
+  return hours + separator + minutes + separator + parts.seconds;
 }
 
 export function formatTime(input: string | number, options?: TimeFormatOptions): string {
-  const separator = options?.separator ?? ":";
-  return buildFormatted(tokenizeTime(input), separator);
+  return buildFormatted(tokenizeTime(input, options?.seconds), options?.separator ?? ":", options?.seconds);
 }

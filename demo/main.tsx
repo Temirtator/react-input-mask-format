@@ -216,6 +216,7 @@ function App() {
   const [up, setUp] = useState("");
   const [amount, setAmount] = useState<number | undefined>(undefined);
   const [time, setTime] = useState("");
+  const [timeSeconds, setTimeSeconds] = useState("");
   const [date, setDate] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [cardBrand, setCardBrand] = useState<CardBrand | undefined>(undefined);
@@ -424,6 +425,14 @@ function App() {
             />
           </Row>
           <Row label="Raw time hook" sub="useTimeFormat"><TimeHookField /></Row>
+          <Row label="With seconds" sub={`TimeFormat · seconds → ${timeSeconds || "—"}`}>
+            <TimeFormat
+              seconds
+              value={timeSeconds}
+              onValueChange={v => setTimeSeconds(v.value)}
+              data-testid="time-seconds" style={fieldStyle}
+            />
+          </Row>
         </section>
 
         <section style={{ display: "grid", gap: 9 }}>

@@ -579,7 +579,7 @@ decimal whatever the separators are.
 
 ## Time — `react-input-mask-format/time`
 
-24-hour `HH:MM` input.
+24-hour `HH:MM` input, or `HH:MM:SS` with the `seconds` option.
 
 ```tsx
 import { TimeFormat, useTimeFormat, formatTime, parseTime } from "react-input-mask-format/time";
@@ -594,6 +594,17 @@ parseTime("14:30");  // { value: "14:30", formattedValue: "14:30", complete: tru
 - `onValueChange` receives `{ value, formattedValue, complete, hours, minutes }`. `value` is `""` until the time
   is complete and always uses `:`, whatever the `separator` option (default `:`).
 - Complete hours are clamped to ≤ 23, complete minutes to ≤ 59; a single digit is never clamped.
+- `seconds` adds a third pair, clamped to ≤ 59 like the minutes:
+
+  ```tsx
+  <TimeFormat seconds value={time} onValueChange={(v) => setTime(v.value)} /> // typing 093015 → 09:30:15
+  formatTime("093015", { seconds: true }); // "09:30:15"
+  parseTime("09:30:15", { seconds: true }); // { value: "09:30:15", complete: true, hours: 9, minutes: 30, seconds: 15, … }
+  ```
+
+  `value` is then `HH:MM:SS` and stays `""` until all six digits are typed; `seconds` in the values is
+  `undefined` until then, and always without the option. A `value` of `"09:30"` in such a field shows `09:30:`
+  and waits for the seconds; without the option `"09:30:15"` is cut to `09:30`.
 - Backspace right after the separator in a full time deletes the hour digit before it (`12:|30` → `13:0`);
   Delete right before it deletes the minute digit after it.
 - Changing `separator` re-lays out the shown time and calls `onValueChange` with the new values.

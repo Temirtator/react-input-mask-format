@@ -1,5 +1,6 @@
 export interface TimeFormatOptions {
   separator?: string;
+  seconds?: boolean;
 }
 
 export interface TimeFormatValues {
@@ -8,4 +9,5 @@ export interface TimeFormatValues {
   complete: boolean;
   hours: number | undefined;
   minutes: number | undefined;
+  seconds: number | undefined;
 }
