@@ -1,12 +1,16 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // package.json has "type": "module" — __dirname недоступен в ESM-конфиге
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const { version } = JSON.parse(readFileSync(path.resolve(dirname, "../package.json"), "utf8")) as { version: string };
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) },
   base: "/react-input-mask-format/",
   build: { outDir: "../dist-demo", emptyOutDir: true },
   plugins: [react()],
