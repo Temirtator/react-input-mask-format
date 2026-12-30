@@ -18,6 +18,8 @@
 - `detectPhoneCountry` now recognises `+1` (as `US`, also for Canadian numbers), `+90`, `+48`, `+33`, `+34`, `+91`,
   `+41`, `+351`, `+420` and `+45`. Before, it returned `undefined` for them. A country picker built on it now
   switches to these countries when such a number is pasted.
+- Demo: the playground keeps its settings in the address (`#playground?mask=aa-99&transform=uppercase`), and
+  "Copy link" copies it, so a mask can be shared or attached to an issue.
 
 ## 3.0.0
 

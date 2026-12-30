@@ -18,6 +18,10 @@ const labelStyle: React.CSSProperties = {
 };
 const noteStyle: React.CSSProperties = { fontSize: 11, color: dim, fontFamily: mono, fontWeight: 400 };
 const checkStyle: React.CSSProperties = { accentColor: gold, margin: 0 };
+const buttonStyle: React.CSSProperties = {
+  fontFamily: mono, fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "4px 12px",
+  borderRadius: 20, border: `1px solid ${gold}`, background: gold, color: bg
+};
 
 const PRESETS: Record<string, MaskPreset> = {};
 Object.keys(presets).forEach(name => {
@@ -65,6 +69,64 @@ const INITIAL: Options = {
   alwaysShowMask: false,
   transform: undefined
 };
+
+function presetOptions(name: string): Partial<Options> {
+  const preset = PRESETS[name];
+  return {
+    preset: name,
+    arrayMask: typeof preset.mask === "string" ? null : preset.mask,
+    placeholder: typeof preset.maskPlaceholder === "string" ? preset.maskPlaceholder : "_",
+    placeholderNone: preset.maskPlaceholder === null,
+    transform: preset.transform,
+    ...(typeof preset.mask === "string" ? { mask: preset.mask } : null)
+  };
+}
+
+const SHARE_PREFIX = "#playground?";
+
+function shareHash(options: Options): string {
+  const base: Options = options.preset ? { ...INITIAL, ...presetOptions(options.preset) } : INITIAL;
+  const params = new URLSearchParams();
+  if (options.preset) {
+    params.set("preset", options.preset);
+  } else if (options.mask !== INITIAL.mask) {
+    params.set("mask", options.mask);
+  }
+  if (options.placeholder !== base.placeholder) {
+    params.set("placeholder", options.placeholder);
+  }
+  if (options.placeholderNone !== base.placeholderNone) {
+    params.set("none", options.placeholderNone ? "1" : "0");
+  }
+  if (options.alwaysShowMask) {
+    params.set("always", "1");
+  }
+  if (options.transform !== base.transform) {
+    params.set("transform", typeof options.transform === "string" ? options.transform : "none");
+  }
+  const query = params.toString();
+  return query ? SHARE_PREFIX + query : "";
+}
+
+function readShareHash(hash: string): Options | null {
+  if (!hash.startsWith(SHARE_PREFIX)) {
+    return null;
+  }
+  const params = new URLSearchParams(hash.slice(SHARE_PREFIX.length));
+  const name = params.get("preset") ?? "";
+  const base: Options = PRESETS[name]
+    ? { ...INITIAL, ...presetOptions(name) }
+    : { ...INITIAL, mask: params.get("mask") ?? INITIAL.mask };
+  const transform = params.get("transform");
+  return {
+    ...base,
+    placeholder: params.get("placeholder") ?? base.placeholder,
+    placeholderNone: params.has("none") ? params.get("none") === "1" : base.placeholderNone,
+    alwaysShowMask: params.get("always") === "1",
+    transform:
+      transform === "uppercase" || transform === "lowercase" ? transform : transform === "none" ? undefined : base.transform
+  };
+}
 
 function maskLength(mask: Mask): number {
   return typeof mask === "string" ? mask.replace(/\\([\s\S]?)/g, "$1").length : mask.length;
@@ -147,11 +209,12 @@ class Guard extends React.Component<GuardProps, { error: string | null }> {
 }
 
 export function Playground() {
-  const [options, setOptions] = useState<Options>(INITIAL);
+  const [options, setOptions] = useState<Options>(() => readShareHash(window.location.hash) ?? INITIAL);
   const [field, setField] = useState(0);
   const [value, setValue] = useState("");
-  const [copyStatus, setCopyStatus] = useState("");
+  const [copyStatus, setCopyStatus] = useState<{ target: string; text: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const mask: Mask = options.arrayMask ?? options.mask;
   const masked = !!options.arrayMask || options.mask !== "";
@@ -175,9 +238,32 @@ export function Playground() {
     if (!copyStatus) {
       return;
     }
-    const timer = setTimeout(() => setCopyStatus(""), 1500);
+    const timer = setTimeout(() => setCopyStatus(null), 1500);
     return () => clearTimeout(timer);
   }, [copyStatus]);
+
+  useEffect(() => {
+    if (window.location.hash.startsWith("#playground") && sectionRef.current) {
+      sectionRef.current.scrollIntoView();
+    }
+    function onHashChange() {
+      const shared = readShareHash(window.location.hash);
+      if (shared) {
+        setField(current => current + 1);
+        setOptions(shared);
+      }
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const hash = shareHash(options);
+    const current = window.location.hash;
+    if (hash !== current && (hash || current.startsWith(SHARE_PREFIX))) {
+      window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
+    }
+  }, [options]);
 
   function update(patch: Partial<Options>) {
     setOptions(current => ({ ...current, ...patch }));
@@ -192,15 +278,7 @@ export function Playground() {
       return;
     }
     setField(current => current + 1);
-    setOptions(current => ({
-      ...current,
-      preset: name,
-      mask: typeof preset.mask === "string" ? preset.mask : current.mask,
-      arrayMask: typeof preset.mask === "string" ? null : preset.mask,
-      placeholder: typeof preset.maskPlaceholder === "string" ? preset.maskPlaceholder : "_",
-      placeholderNone: preset.maskPlaceholder === null,
-      transform: preset.transform
-    }));
+    setOptions(current => ({ ...current, ...presetOptions(name) }));
   }
 
   function changeMask(text: string) {
@@ -217,19 +295,23 @@ export function Playground() {
     }
   }
 
-  function copy() {
+  function copy(target: string, text: string) {
     try {
-      navigator.clipboard.writeText(snippet).then(
-        () => setCopyStatus("Copied"),
-        () => setCopyStatus("Copy failed")
+      navigator.clipboard.writeText(text).then(
+        () => setCopyStatus({ target, text: "Copied" }),
+        () => setCopyStatus({ target, text: "Copy failed" })
       );
     } catch {
-      setCopyStatus("Copy failed");
+      setCopyStatus({ target, text: "Copy failed" });
     }
   }
 
+  function statusOf(target: string, label: string): string {
+    return copyStatus && copyStatus.target === target ? copyStatus.text : label;
+  }
+
   return (
-    <section data-testid="playground" style={{ display: "grid", gap: 9, minWidth: 0, colorScheme: "dark" }}>
+    <section id="playground" ref={sectionRef} data-testid="playground" style={{ display: "grid", gap: 9, minWidth: 0, colorScheme: "dark" }}>
       <div style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: dim }}>
         Playground · try any mask
       </div>
@@ -377,17 +459,24 @@ export function Playground() {
         <div style={{ display: "grid", gap: 8, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <span style={{ fontSize: 13, fontWeight: 600 }}>Code</span>
-            <button
-              type="button"
-              data-testid="playground-copy"
-              onClick={copy}
-              style={{
-                fontFamily: mono, fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "4px 12px",
-                borderRadius: 20, border: `1px solid ${gold}`, background: gold, color: bg
-              }}
-            >
-              {copyStatus || "Copy"}
-            </button>
+            <span style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                data-testid="playground-share"
+                onClick={() => copy("link", window.location.href)}
+                style={{ ...buttonStyle, background: "transparent", color: gold }}
+              >
+                {statusOf("link", "Copy link")}
+              </button>
+              <button
+                type="button"
+                data-testid="playground-copy"
+                onClick={() => copy("code", snippet)}
+                style={buttonStyle}
+              >
+                {statusOf("code", "Copy")}
+              </button>
+            </span>
           </div>
           <pre
             data-testid="playground-snippet"
