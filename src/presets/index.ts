@@ -12,4 +12,5 @@ export * from "./ge";
 export * from "./md";
 export * from "./ua";
 export * from "./tm";
+export * from "./world";
 export * from "./phones";

@@ -10,5 +10,6 @@ export enum Country {
   Ge = "ge",
   Md = "md",
   Ua = "ua",
-  Tm = "tm"
+  Tm = "tm",
+  World = "world"
 }

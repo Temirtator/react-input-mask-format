@@ -7,6 +7,17 @@
   number options of a locale, read from `Intl.NumberFormat`: separators, the currency sign and its place, and the
   fraction digits of the currency. `<NumberFormat {...numberLocale("de-DE", { currency: "EUR" })} />` shows
   `1.234,50 €`; `formatNumber(1234.5, numberLocale("en-US", { currency: "USD" }))` gives `$1,234.50`.
+- Phone presets for countries outside the CIS: `usPhone` and `caPhone` (`+1 (202) 555-0143`), `trPhone`
+  (`+90 (532) 123 45 67`), `plPhone` (`+48 512 345 678`), `frPhone` (`+33 6 12 34 56 78`), `esPhone`
+  (`+34 612 34 56 78`), `inPhone` (`+91 98765 43210`), `chPhone` (`+41 78 123 45 67`), `ptPhone`
+  (`+351 912 345 678`), `czPhone` (`+420 601 123 456`) and `dkPhone` (`+45 32 12 34 56`). They skip a domestic `0`
+  (and a leading `1` in `usPhone`) and read pasted numbers with or without the country code. `phonePresets` has
+  them under `US`, `CA`, `TR`, `PL`, `FR`, `ES`, `IN`, `CH`, `PT`, `CZ` and `DK`.
+
+### Changed
+- `detectPhoneCountry` now recognises `+1` (as `US`, also for Canadian numbers), `+90`, `+48`, `+33`, `+34`, `+91`,
+  `+41`, `+351`, `+420` and `+45`. Before, it returned `undefined` for them. A country picker built on it now
+  switches to these countries when such a number is pasted.
 
 ## 3.0.0
 

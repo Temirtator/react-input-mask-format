@@ -177,7 +177,17 @@ for (const c of [
   { tab: "md", testid: "mdPhone", typed: "069123456", expected: "+373 (69) 123-456" },
   { tab: "ua", testid: "uaPhone", typed: "0671234567", expected: "+380 (67) 123-45-67" },
   { tab: "tm", testid: "tmPhone", typed: "65123456", expected: "+993 (65) 12-34-56" },
-  { tab: "md", testid: "mdPostal", typed: "2001", expected: "MD-2001" }
+  { tab: "md", testid: "mdPostal", typed: "2001", expected: "MD-2001" },
+  { tab: "world", testid: "usPhone", typed: "12025550143", expected: "+1 (202) 555-0143" },
+  { tab: "world", testid: "trPhone", typed: "05321234567", expected: "+90 (532) 123 45 67" },
+  { tab: "world", testid: "plPhone", typed: "512345678", expected: "+48 512 345 678" },
+  { tab: "world", testid: "frPhone", typed: "0612345678", expected: "+33 6 12 34 56 78" },
+  { tab: "world", testid: "esPhone", typed: "612345678", expected: "+34 612 34 56 78" },
+  { tab: "world", testid: "inPhone", typed: "09876543210", expected: "+91 98765 43210" },
+  { tab: "world", testid: "chPhone", typed: "0781234567", expected: "+41 78 123 45 67" },
+  { tab: "world", testid: "ptPhone", typed: "912345678", expected: "+351 912 345 678" },
+  { tab: "world", testid: "czPhone", typed: "601123456", expected: "+420 601 123 456" },
+  { tab: "world", testid: "dkPhone", typed: "32123456", expected: "+45 32 12 34 56" }
 ]) {
   test(`${c.testid} formats a typed number`, async ({ page }) => {
     await page.goto("/");
@@ -202,13 +212,32 @@ test("uaIban validates a Ukrainian IBAN", async ({ page }) => {
 for (const c of [
   { pasted: "+998 90 123 45 67", country: "UZ", expected: "+998 (90) 123-45-67" },
   { pasted: "+7 912 345-67-89", country: "RU", expected: "+7 (912) 345-67-89" },
-  { pasted: "+380 67 123 45 67", country: "UA", expected: "+380 (67) 123-45-67" }
+  { pasted: "+380 67 123 45 67", country: "UA", expected: "+380 (67) 123-45-67" },
+  { pasted: "+1 202 555 0143", country: "US", expected: "+1 (202) 555-0143" },
+  { pasted: "+91 98765 43210", country: "IN", expected: "+91 98765 43210" }
 ]) {
   test(`a pasted ${c.country} number switches the phone country`, async ({ page }) => {
     await page.goto("/");
     const input = page.getByTestId("phone-any");
     await pasteInto(page, input, c.pasted);
     await expect(page.getByTestId("phone-country")).toHaveValue(c.country);
+    await expect(input).toHaveValue(c.expected);
+  });
+}
+
+for (const c of [
+  { testid: "trPhone", typed: "+905321234567", expected: "+90 (532) 123 45 67" },
+  { testid: "inPhone", typed: "919876543210", expected: "+91 98765 43210" },
+  { testid: "usPhone", typed: "+12025550143", expected: "+1 (202) 555-0143" }
+]) {
+  test(`${c.testid} retyped with its country code over the whole value`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("country-world").click();
+    const input = page.getByTestId(c.testid);
+    await input.click();
+    await input.pressSequentially("2345");
+    await input.press("ControlOrMeta+a");
+    await input.pressSequentially(c.typed);
     await expect(input).toHaveValue(c.expected);
   });
 }

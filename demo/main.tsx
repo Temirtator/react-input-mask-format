@@ -3,7 +3,8 @@ import { createRoot } from "react-dom/client";
 import InputMask, { useMask } from "react-input-mask-format";
 import { extendedFormatChars } from "react-input-mask-format";
 import {
-  card, vin, iban, gePhone, gePostal, mdPhone, mdPostal, uaPhone, uaPostal, tmPhone, tmPostal, kzPhone, kzIin, kzBin, kzIban, kzPlate, kzPostal,
+  card, vin, iban, gePhone, gePostal, mdPhone, mdPostal, uaPhone, uaPostal, tmPhone, tmPostal,
+  usPhone, trPhone, plPhone, frPhone, esPhone, inPhone, chPhone, ptPhone, czPhone, dkPhone, kzPhone, kzIin, kzBin, kzIban, kzPlate, kzPostal,
   ruPhone, ruInnPerson, ruInnCompany, ruSnils, ruOgrn, ruOgrnip, ruKpp,
   ruBik, ruAccount, ruIban, ruPlate, ruPostal, ruPassport,
   uzPhone, uzPinfl, uzInn, uzAccount, uzMfo, uzPlate, uzPlateCompany, uzPostal, uzPassport,
@@ -213,13 +214,14 @@ const COUNTRIES: { id: Country; label: string }[] = [
   { id: Country.Ge, label: "GE" },
   { id: Country.Md, label: "MD" },
   { id: Country.Ua, label: "UA" },
-  { id: Country.Tm, label: "TM" }
+  { id: Country.Tm, label: "TM" },
+  { id: Country.World, label: "World" }
 ];
 const DEMO_BIK = "044525225";
 
 function CountryTabs({ value, onChange }: { value: Country; onChange: (c: Country) => void }) {
   return (
-    <div role="tablist" style={{ display: "flex", gap: 6 }}>
+    <div role="tablist" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
       {COUNTRIES.map(c => (
         <button
           key={c.id}
@@ -269,8 +271,8 @@ function App() {
         <Playground />
 
         <section style={{ display: "grid", gap: 9 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: dim }}>Country preset packs · /presets</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", whiteSpace: "nowrap", color: dim }}>Country preset packs · /presets</div>
             <CountryTabs value={country} onChange={setCountry} />
           </div>
           {country === Country.Kz && (
@@ -396,6 +398,20 @@ function App() {
             <>
               <Row label="Телефон" sub="tmPhone"><PresetField preset={tmPhone} testid="tmPhone" /></Row>
               <Row label="Индекс" sub="tmPostal"><PresetField preset={tmPostal} testid="tmPostal" /></Row>
+            </>
+          )}
+          {country === Country.World && (
+            <>
+              <Row label="США / Канада" sub="usPhone · caPhone"><PresetField preset={usPhone} testid="usPhone" /></Row>
+              <Row label="Турция" sub="trPhone"><PresetField preset={trPhone} testid="trPhone" /></Row>
+              <Row label="Польша" sub="plPhone"><PresetField preset={plPhone} testid="plPhone" /></Row>
+              <Row label="Франция" sub="frPhone"><PresetField preset={frPhone} testid="frPhone" /></Row>
+              <Row label="Испания" sub="esPhone"><PresetField preset={esPhone} testid="esPhone" /></Row>
+              <Row label="Индия" sub="inPhone"><PresetField preset={inPhone} testid="inPhone" /></Row>
+              <Row label="Швейцария" sub="chPhone"><PresetField preset={chPhone} testid="chPhone" /></Row>
+              <Row label="Португалия" sub="ptPhone"><PresetField preset={ptPhone} testid="ptPhone" /></Row>
+              <Row label="Чехия" sub="czPhone"><PresetField preset={czPhone} testid="czPhone" /></Row>
+              <Row label="Дания" sub="dkPhone"><PresetField preset={dkPhone} testid="dkPhone" /></Row>
             </>
           )}
           <Row label="Карта" sub="card · Luhn"><PresetField preset={card} testid="card" validate={luhn} /></Row>

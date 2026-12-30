@@ -10,7 +10,8 @@ import {
   byPhone, byPersonalId, byUnp, byIban, byPlate, byPostal, byPassport,
   tjPhone, tjInn, tjEin, tjAccount, tjBik, tjPlate, tjPlateCompany, tjPostal,
   amPhone, amPsn, amTin, amAccount, amPlate, amPostal, amPassport,
-  azPhone, azFin, azVoen, azIban, azPlate, azPostal, azPassport
+  azPhone, azFin, azVoen, azIban, azPlate, azPostal, azPassport,
+  usPhone, caPhone, trPhone, plPhone, frPhone, esPhone, inPhone, chPhone, ptPhone, czPhone, dkPhone
 } from "../../src/presets";
 import { toRuPlateChar } from "../../src/utils/ru-plate";
 import { toLatinLookalike } from "../../src/utils/latin-lookalike";
@@ -348,5 +349,52 @@ describe("vin preset", () => {
   });
   it("keeps a trailing placeholder for 16 characters", () => {
     expect(format(vin, "WVWZZZ1JZ3W38675")).toBe("WVWZZZ1JZ3W38675_");
+  });
+});
+
+describe("phone presets outside the CIS", () => {
+  it.each([
+    [usPhone, ["2025550143", "12025550143", "+1 202 555 0143", "(202) 555-0143", "1-202-555-0143", "001 202 555 0143"], "+1 (202) 555-0143"],
+    [trPhone, ["5321234567", "05321234567", "+90 532 123 45 67", "905321234567", "0 (532) 123 45 67"], "+90 (532) 123 45 67"],
+    [plPhone, ["512345678", "+48 512 345 678", "48512345678", "512-345-678"], "+48 512 345 678"],
+    [frPhone, ["0612345678", "612345678", "+33 6 12 34 56 78", "33612345678", "06.12.34.56.78", "+33 (0)6 12 34 56 78"], "+33 6 12 34 56 78"],
+    [esPhone, ["612345678", "+34 612 34 56 78", "34612345678", "612 345 678"], "+34 612 34 56 78"],
+    [inPhone, ["9876543210", "09876543210", "+91 98765 43210", "919876543210"], "+91 98765 43210"],
+    [chPhone, ["0781234567", "781234567", "+41 78 123 45 67", "41781234567", "+41 (0)78 123 45 67"], "+41 78 123 45 67"],
+    [ptPhone, ["912345678", "+351 912 345 678", "351912345678"], "+351 912 345 678"],
+    [czPhone, ["601123456", "+420 601 123 456", "420601123456"], "+420 601 123 456"],
+    [dkPhone, ["32123456", "+45 32 12 34 56", "4532123456"], "+45 32 12 34 56"]
+  ])("%o reads international, domestic and national forms", (preset, inputs, expected) => {
+    for (const raw of inputs) {
+      expect(format(preset, raw)).toBe(expected);
+    }
+  });
+
+  it("caPhone is the North American mask", () => {
+    expect(caPhone).toBe(usPhone);
+    expect(format(caPhone, "+1 416 555 0143")).toBe("+1 (416) 555-0143");
+  });
+
+  it.each([
+    [inPhone, "+91 91234 56789", "+91 91234 56789"],
+    [dkPhone, "+45 45 12 34 56", "+45 45 12 34 56"],
+    [plPhone, "+48 48 123 45 67", "+48 481 234 567"]
+  ])("%o keeps a national number that starts with the country code when it comes with +", (preset, raw, expected) => {
+    expect(format(preset, raw)).toBe(expected);
+  });
+
+  it.each([
+    [inPhone, "9123456789", "+91 23456 789__"],
+    [dkPhone, "45223344", "+45 22 33 44 __"],
+    [plPhone, "481234567", "+48 123 456 7__"]
+  ])("by design: %o reads such a number without + as the code and a partial number", (preset, raw, expected) => {
+    expect(format(preset, raw)).toBe(expected);
+  });
+
+  it.each([
+    [usPhone, "inputMode"], [trPhone, "inputMode"], [dkPhone, "inputMode"]
+  ])("%o carries tel hints", preset => {
+    expect(preset.inputMode).toBe("tel");
+    expect(preset.autoComplete).toBe("tel");
   });
 });
