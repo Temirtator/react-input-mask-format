@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- A focused masked field no longer runs a `requestAnimationFrame` callback on every frame to follow the caret
+  (about 120 per second on a 120 Hz display, also while nothing happened). The selection is now read from events:
+  `selectionchange`, `select`, `keydown`, `keyup`, `mouseup` and `beforeinput`. An idle focused field schedules no
+  frames in Chrome, Firefox and Safari. Browsers without `beforeinput` (Firefox before 87) keep the per-frame loop.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
