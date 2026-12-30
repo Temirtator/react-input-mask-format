@@ -62,6 +62,15 @@ describe("watchClick", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it("leaves the mouseup of a right or middle button alone", () => {
+    const input = setup("+7 (777) ___-__-__");
+    watchClick(input, { clientX: 10, clientY: 10 }, () => true);
+    input.focus();
+    const event = new MouseEvent("mouseup", { clientX: 10, clientY: 10, cancelable: true, button: 2 });
+    document.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("leaves the mouseup alone when the callback sets a caret", () => {
     const input = setup("+7 (777) ___-__-__");
     watchClick(input, { clientX: 10, clientY: 10 }, () => false);
