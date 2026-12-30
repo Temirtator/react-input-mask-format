@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import InputMask, { useMask } from "react-input-mask-format";
 import { extendedFormatChars } from "react-input-mask-format";
@@ -212,6 +212,13 @@ function CountryTabs({ value, onChange }: { value: Country; onChange: (c: Countr
 
 function App() {
   const [country, setCountry] = useState<Country>(Country.Kz);
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const onRerender = () => rerender(count => count + 1);
+    window.addEventListener("demo:rerender", onRerender);
+    return () => window.removeEventListener("demo:rerender", onRerender);
+  }, []);
   const [hex, setHex] = useState("");
   const [up, setUp] = useState("");
   const [amount, setAmount] = useState<number | undefined>(undefined);

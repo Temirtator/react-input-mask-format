@@ -9,6 +9,8 @@ export interface SelectionTracker {
   set(selection: Selection): void;
 }
 
+const EVENTS = ["beforeinput", "selectionchange", "select", "keydown", "keyup", "mouseup"];
+
 export function createSelectionTracker(getInput: () => HTMLInputElement | null): SelectionTracker {
   let last: Selection = { start: null, end: null };
   let deferId: number | null = null;
@@ -26,21 +28,29 @@ export function createSelectionTracker(getInput: () => HTMLInputElement | null):
     deferId = defer(loop);
   }
 
+  function listen(input: HTMLInputElement | null): void {
+    if (listening === input) return;
+    [listening, input].forEach((target, adding) => {
+      if (target) {
+        const method = adding ? "addEventListener" : "removeEventListener";
+        EVENTS.forEach(type => target[method](type, read));
+        target.ownerDocument[method]("selectionchange", read);
+      }
+    });
+    listening = input;
+  }
+
   return {
     start() {
       const input = getInput();
-      if (input && listening !== input) {
-        listening?.removeEventListener("beforeinput", read);
-        input.addEventListener("beforeinput", read);
-        listening = input;
-      }
+      listen(input);
       if (deferId === null) {
-        loop();
+        read();
+        deferId = defer(input && "onbeforeinput" in input ? read : loop);
       }
     },
     stop() {
-      listening?.removeEventListener("beforeinput", read);
-      listening = null;
+      listen(null);
       cancelDefer(deferId);
       deferId = null;
     },
