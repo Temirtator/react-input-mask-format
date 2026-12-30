@@ -6,7 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       "dist", "dist-demo", "lib", "node_modules", "test-results", "playwright-report",
-      "*.config.js", "eslint.config.mjs", "smoke", "examples"
+      "*.config.js", "eslint.config.mjs", "smoke", "examples", "docs-site/pages", "docs-site/.vitepress/cache"
     ]
   },
   js.configs.recommended,

@@ -44,6 +44,12 @@ const fieldStyle: React.CSSProperties = {
   border: `1px solid #2c3d59`, borderRadius: 7, padding: "9px 12px", color: ink, width: "100%", boxSizing: "border-box"
 };
 
+const SITE_LINKS: Array<[string, string]> = [
+  ["Docs", `${import.meta.env.BASE_URL}docs/`],
+  ["GitHub", "https://github.com/Temirtator/react-input-mask-format"],
+  ["npm", "https://www.npmjs.com/package/react-input-mask-format"]
+];
+
 function Row({ label, sub, children }: { label: string; sub?: string; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, background: panel, border: `1px solid ${line}`, borderRadius: 10, padding: "11px 14px" }}>
@@ -231,6 +237,9 @@ function App() {
             <span style={{ fontFamily: "ui-monospace, monospace", fontWeight: 600 }}>react-input-mask-format</span>
             <span style={{ fontFamily: "ui-monospace, monospace", fontSize: 11, color: bg, background: gold, padding: "2px 7px", borderRadius: 20, fontWeight: 700 }}>v2.7</span>
           </div>
+          <nav data-testid="site-links" style={{ display: "flex", gap: 14, marginTop: 10, fontSize: 13 }}>
+            {SITE_LINKS.map(([label, href]) => <a key={label} href={href} style={{ color: gold }}>{label}</a>)}
+          </nav>
           <h1 style={{ fontSize: 26, margin: "10px 0 4px" }}>General-purpose input masks for React — with batteries</h1>
           <p style={{ color: dim, margin: 0 }}>Zero-deps · presets are a country-agnostic system · country packs: Kazakhstan, Russia, Uzbekistan, Kyrgyzstan, Belarus, Tajikistan, Armenia, Azerbaijan; phones and postal codes: Georgia, Moldova, Ukraine, Turkmenistan.</p>
         </header>
