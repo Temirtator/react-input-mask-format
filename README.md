@@ -962,6 +962,95 @@ on blur and on submit. `CardNumberFormat`, `CardExpiryFormat` and `CardCvcFormat
 them the same way (`CardNumberFormat` gives the digits without spaces in `v.value`, `CardExpiryFormat`
 gives `"05/30"`).
 
+### Validation with Zod, Valibot and Yup
+
+`isMaskComplete` and the validators are plain predicates, so they go straight into a schema. With Zod 4, a
+`transform` after the check stores a clean value: once the phone is complete, its digits are the full
+international number. (Before that they are not: the untouched template `+7 (7__) ___-__-__` already has the
+digits `77`, so check completeness first instead of counting digits.)
+
+```tsx
+import { z } from "zod";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import InputMask, { isMaskComplete } from "react-input-mask-format";
+import { kzPhone, kzIin } from "react-input-mask-format/presets";
+import { isValidIin } from "react-input-mask-format/validators";
+import { NumberFormat } from "react-input-mask-format/number";
+
+const schema = z.object({
+  phone: z
+    .string()
+    .refine((value) => isMaskComplete(value, kzPhone), "Enter the full number")
+    .transform((value) => "+" + value.replace(/\D/g, "")),
+  iin: z.string().refine(isValidIin, "Invalid IIN"),
+  amount: z.number("Enter an amount").positive("Enter an amount"),
+});
+
+function Form({ onSubmit }: { onSubmit: (data: z.output<typeof schema>) => void }) {
+  const { control, handleSubmit } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { phone: "", iin: "" },
+  });
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Controller name="phone" control={control} render={({ field }) => <InputMask {...kzPhone} {...field} />} />
+      <Controller name="iin" control={control} render={({ field }) => <InputMask {...kzIin} {...field} />} />
+      <Controller
+        name="amount"
+        control={control}
+        render={({ field }) => (
+          <NumberFormat
+            name={field.name}
+            ref={field.ref}
+            value={field.value ?? ""}
+            onValueChange={(values) => field.onChange(values.floatValue)}
+            onBlur={field.onBlur}
+            thousandSeparator=","
+          />
+        )}
+      />
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+The form holds `"+7 (701) 234-56-78"` and `1234.5`; `onSubmit` receives
+`{ phone: "+77012345678", iin: "901010123458", amount: 1234.5 }`. Leave `useForm` without a type argument: the
+resolver infers the masked text as the input and the schema's output for `onSubmit`. An empty amount is
+`undefined`, which `z.number("Enter an amount")` reports.
+
+The same checks in Valibot (`valibotResolver` from `@hookform/resolvers/valibot`):
+
+```ts
+import * as v from "valibot";
+
+const schema = v.object({
+  phone: v.pipe(
+    v.string(),
+    v.check((value) => isMaskComplete(value, kzPhone), "Enter the full number"),
+    v.transform((value) => "+" + value.replace(/\D/g, ""))
+  ),
+  iin: v.pipe(v.string(), v.check(isValidIin, "Invalid IIN")),
+});
+```
+
+And in Yup (`yupResolver` from `@hookform/resolvers/yup`). Yup runs transforms before tests, so keep the masked
+text in the schema and strip it in `onSubmit`:
+
+```ts
+import * as yup from "yup";
+
+const schema = yup.object({
+  phone: yup
+    .string()
+    .required("Enter a phone")
+    .test("complete", "Enter the full number", (value) => isMaskComplete(value, kzPhone)),
+  iin: yup.string().required("Enter an IIN").test("iin", "Invalid IIN", (value) => isValidIin(value)),
+});
+```
+
 ### MUI `TextField`
 
 Wrap the `TextField` in `InputMask`. The mask finds the `<input>` inside it. MUI sees the value, so the
