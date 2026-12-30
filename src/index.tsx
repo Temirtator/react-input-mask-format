@@ -63,9 +63,18 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
   } = useInputState(initialValue, isMasked);
   const getInputElement = useInputElement(inputRef);
 
+  const validatedRef = useRef<HTMLInputElement | null>(null);
+
+  function checkValidity(): void {
+    if (isMasked) {
+      validatedRef.current = getInputElement();
+    }
+    syncValidity(validatedRef.current, config);
+  }
+
   function setInputState(state: InputState): void {
     writeInputState(state);
-    syncValidity(getInputElement(), config);
+    checkValidity();
   }
   const compositionRef = useRef<InputState | null>(null);
   const composingTextRef = useRef<string | null>(null);
@@ -181,7 +190,7 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
         props.onChange(event as unknown as React.ChangeEvent<HTMLInputElement>);
       }
     } else {
-      syncValidity(event.target, config);
+      checkValidity();
     }
 
     if (props.onBlur) {
@@ -232,11 +241,7 @@ const InputMask = /* @__PURE__ */ component<HTMLInputElement, InputMaskProps>("I
 
   const lastSelection = getLastInputState().selection;
 
-  useIsomorphicLayoutEffect(() => {
-    if (isMasked || previousIsMasked) {
-      syncValidity(getInputElement(), config);
-    }
-  });
+  useIsomorphicLayoutEffect(checkValidity);
 
   useIsomorphicLayoutEffect(() => {
     if (isMasked && isControlled && !compositionRef.current) {

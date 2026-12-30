@@ -155,6 +155,7 @@ function RequiredForm() {
       }}
       onInvalid={e => setStatus((e.target as HTMLInputElement).validationMessage)}
       onInput={() => setStatus("")}
+      onReset={() => setStatus("")}
       style={{ display: "flex", alignItems: "center", gap: 8 }}
     >
       <InputMask
@@ -174,6 +175,16 @@ function RequiredForm() {
         }}
       >
         Send
+      </button>
+      <button
+        type="reset"
+        data-testid="validity-reset"
+        style={{
+          fontFamily: "ui-monospace, monospace", fontSize: 12, cursor: "pointer", padding: "8px 14px",
+          borderRadius: 7, border: `1px solid ${line}`, background: "transparent", color: dim
+        }}
+      >
+        Reset
       </button>
       <span data-testid="validity-status" style={{ color: dim, fontSize: 12, minWidth: 190 }}>{status || "—"}</span>
     </form>

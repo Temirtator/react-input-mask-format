@@ -35,3 +35,30 @@ test("a required masked field left with only its prefix stays invalid after blur
   await expect(input).toHaveValue("");
   expect(await input.evaluate((el: HTMLInputElement) => el.validationMessage)).toBe(MESSAGE);
 });
+
+test("a reset form is checked again, and a value with a hole is not complete", async ({ page }) => {
+  await page.goto("/");
+  const input = page.getByTestId("validity-phone");
+  const status = page.getByTestId("validity-status");
+  await input.click();
+  await page.waitForTimeout(50);
+  await input.pressSequentially("0112345678");
+  await expect(input).toHaveValue("+7 (701) 123-45-67");
+  expect(await input.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
+
+  await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(6, 6));
+  await page.waitForTimeout(50);
+  await input.press("Backspace");
+  await expect(input).toHaveValue("+7 (7_1) 123-45-67");
+  await input.press("Enter");
+  await expect(status).toHaveText(MESSAGE);
+  await input.pressSequentially("0");
+  await expect(input).toHaveValue("+7 (701) 123-45-67");
+
+  await page.getByTestId("validity-reset").click();
+  await expect(input).toHaveValue("");
+  await page.waitForTimeout(100);
+  expect(await input.evaluate((el: HTMLInputElement) => el.validationMessage)).toBe(MESSAGE);
+  await page.getByTestId("validity-submit").click();
+  await expect(status).toHaveText(MESSAGE);
+});

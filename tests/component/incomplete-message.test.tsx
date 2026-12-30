@@ -30,7 +30,7 @@ function field(): HTMLInputElement {
   return screen.getByTestId("in") as HTMLInputElement;
 }
 
-const nextFrame = () => act(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+const nextFrame = () => act(() => new Promise<void>(resolve => setTimeout(resolve, 60)));
 
 describe.each(fields)("incompleteMessage · %s", (_name, renderField) => {
   it("is invalid while the mask is partly filled and valid once it is complete", async () => {
@@ -133,6 +133,7 @@ describe.each(fields)("incompleteMessage · %s", (_name, renderField) => {
     render(<form data-testid="form">{renderField({ mask: "99-99", incompleteMessage: MESSAGE })}</form>);
     const input = field();
     await user.click(input);
+    await nextFrame();
     await user.keyboard("12");
     await user.tab();
     expect(input.validity.customError).toBe(true);
@@ -141,6 +142,91 @@ describe.each(fields)("incompleteMessage · %s", (_name, renderField) => {
     expect(input.value).toBe("");
     expect(input.validity.valid).toBe(true);
     expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(true);
+  });
+});
+
+describe.each(fields)("incompleteMessage review · %s", (_name, renderField) => {
+  it("a value with a hole before the last slot is not complete", async () => {
+    const user = userEvent.setup();
+    render(renderField({ mask: "99/99/9999", incompleteMessage: MESSAGE }));
+    const input = field();
+    await user.click(input);
+    await user.keyboard("12122020");
+    expect(input.validity.valid).toBe(true);
+    input.setSelectionRange(1, 1);
+    await user.keyboard("{Backspace}");
+    expect(input.value).toBe("_2/12/2020");
+    expect(input.validity.customError).toBe(true);
+  });
+
+  it("is checked again after a reset of a field that was valid", async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        {renderField({ mask: "99/99", incompleteMessage: MESSAGE, alwaysShowMask: true, required: true })}
+      </form>
+    );
+    const input = field();
+    await user.click(input);
+    await nextFrame();
+    await user.keyboard("1234");
+    expect(input.validity.valid).toBe(true);
+    act(() => (screen.getByTestId("form") as HTMLFormElement).reset());
+    await nextFrame();
+    expect(input.validity.customError).toBe(true);
+  });
+
+  it("is checked again after a reset to a partial default value", async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        {renderField({ mask: "99/99", incompleteMessage: MESSAGE, defaultValue: "12/3" })}
+      </form>
+    );
+    const input = field();
+    await user.click(input);
+    await nextFrame();
+    await user.keyboard("{End}4");
+    expect(input.value).toBe("12/34");
+    expect(input.validity.valid).toBe(true);
+    act(() => (screen.getByTestId("form") as HTMLFormElement).reset());
+    await nextFrame();
+    expect(input.validity.customError).toBe(true);
+  });
+
+  it("adds one reset listener per form, however often the field turns invalid", async () => {
+    const user = userEvent.setup();
+    render(<form data-testid="form">{renderField({ mask: "99/99", incompleteMessage: MESSAGE })}</form>);
+    const form = screen.getByTestId("form") as HTMLFormElement;
+    const added: string[] = [];
+    const add = form.addEventListener.bind(form);
+    form.addEventListener = ((type: string, ...rest: unknown[]) => {
+      added.push(type);
+      return (add as (...args: unknown[]) => void)(type, ...rest);
+    }) as typeof form.addEventListener;
+    const input = field();
+    await user.click(input);
+    for (let i = 0; i < 5; i++) {
+      await user.keyboard("1{Backspace}");
+    }
+    expect(added.filter(type => type === "reset").length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("incompleteMessage review · InputMask without the option", () => {
+  it("does not throw when the mask is removed and the child stops rendering an input", () => {
+    const Field = React.forwardRef<HTMLDivElement, { editing: boolean } & React.InputHTMLAttributes<HTMLInputElement>>(
+      ({ editing, ...rest }, ref) => (
+        <div ref={ref}>{editing ? <input {...rest} /> : <span>{String(rest.value ?? "")}</span>}</div>
+      )
+    );
+    const ui = (editing: boolean) => (
+      <InputMask mask={editing ? "99/99" : undefined} value="12/34" onChange={() => {}}>
+        <Field editing={editing} />
+      </InputMask>
+    );
+    const { rerender } = render(ui(true));
+    expect(() => rerender(ui(false))).not.toThrow();
   });
 });
 

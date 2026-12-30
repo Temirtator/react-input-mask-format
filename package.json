@@ -203,7 +203,7 @@
   "size-limit": [
     {
       "path": "dist/index.js",
-      "limit": "6.5 KB"
+      "limit": "6.7 KB"
     },
     {
       "path": "dist/presets.js",
@@ -233,7 +233,7 @@
       "name": "index { useMask }",
       "path": "dist/index.js",
       "import": "{ useMask }",
-      "limit": "4.75 KB"
+      "limit": "4.9 KB"
     },
     {
       "name": "index { extendedFormatChars }",
