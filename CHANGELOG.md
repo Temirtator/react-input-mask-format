@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- A short guide in Russian, `README.ru.md`, linked from the top of the README.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
