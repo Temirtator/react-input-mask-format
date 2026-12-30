@@ -16,11 +16,11 @@ export const TimeFormat = /* @__PURE__ */ component<HTMLInputElement, TimeFormat
   props,
   forwardedRef
 ) {
-  const { value, defaultValue, onValueChange, onChange, separator, ...domProps } = props;
+  const { value, defaultValue, onValueChange, onChange, separator, seconds, ...domProps } = props;
   const input = useDigitInput(
     timeKind,
     value,
-    { separator },
+    { separator, seconds },
     onValueChange,
     forwardedRef,
     defaultValue,

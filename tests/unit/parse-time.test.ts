@@ -93,3 +93,30 @@ describe("collapseTrailingSeparator", () => {
     expect(collapseTrailingSeparator("2", "22", "")).toBe("2");
   });
 });
+
+describe("parseTime with seconds", () => {
+  it("reports seconds and a value of HH:MM:SS once all six digits are there", () => {
+    expect(parseTime("09:30:15", { seconds: true })).toEqual({
+      value: "09:30:15", formattedValue: "09:30:15", complete: true, hours: 9, minutes: 30, seconds: 15
+    });
+    expect(parseTime("09.30.99", { seconds: true, separator: "." })).toEqual({
+      value: "09:30:59", formattedValue: "09.30.59", complete: true, hours: 9, minutes: 30, seconds: 59
+    });
+  });
+
+  it("is not complete without both seconds digits", () => {
+    expect(parseTime("09:30", { seconds: true })).toEqual({
+      value: "", formattedValue: "09:30:", complete: false, hours: 9, minutes: 30, seconds: undefined
+    });
+    expect(parseTime("09:30:1", { seconds: true })).toMatchObject({
+      value: "", formattedValue: "09:30:1", complete: false, seconds: undefined
+    });
+  });
+
+  it("has seconds undefined when the option is off", () => {
+    const values = parseTime("09:30:15");
+    expect(values).toMatchObject({ value: "09:30", formattedValue: "09:30", complete: true });
+    expect("seconds" in values).toBe(true);
+    expect(values.seconds).toBeUndefined();
+  });
+});

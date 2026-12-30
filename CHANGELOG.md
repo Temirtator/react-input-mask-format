@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `seconds` option of `TimeFormat`, `useTimeFormat`, `formatTime` and `parseTime`: the field is `HH:MM:SS`,
+  seconds are clamped to 59, `value` is `HH:MM:SS` once all six digits are typed, and the values have `seconds`
+  (`undefined` without the option).
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.

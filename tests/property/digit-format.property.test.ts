@@ -216,6 +216,7 @@ function kindCase<O extends object, V extends DigitValues>(name: string, kind: D
 
 const kinds: fc.Arbitrary<KindCase> = fc.oneof(
   fc.constantFrom(":", ".", " : ").map(s => kindCase("time", timeKind, { separator: s })),
+  fc.constantFrom(":", ".", " : ").map(s => kindCase("time", timeKind, { separator: s, seconds: true })),
   fc
     .tuple(fc.constantFrom("dmy" as const, "mdy" as const, "ymd" as const), fc.constantFrom(".", "/", " / "))
     .map(([order, s]) => kindCase("date", dateKind, { order, separator: s })),

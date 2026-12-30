@@ -106,3 +106,57 @@ describe("parseTime", () => {
     );
   });
 });
+
+describe("time with seconds", () => {
+  const withSeconds = separator.map(s => ({ separator: s, seconds: true }));
+
+  it("T8 formatTime is idempotent and keeps the first six digits, clamping complete pairs", () => {
+    holds(
+      fc.property(withSeconds, text, (o, input) => {
+        const once = formatTime(input, o);
+        expect(formatTime(once, o)).toBe(once);
+        const digits = String(input).replace(/\D/g, "").slice(0, 6);
+        const expected =
+          clampPair(digits.slice(0, 2), 23) + clampPair(digits.slice(2, 4), 59) + clampPair(digits.slice(4), 59);
+        expect(once.replace(/\D/g, "")).toBe(expected);
+      })
+    );
+  });
+
+  it("T9 the first four digits are laid out as without seconds, plus a separator once the minutes are complete", () => {
+    holds(
+      fc.property(separator, text, (s, input) => {
+        const short = formatTime(String(input).replace(/\D/g, "").slice(0, 4), { separator: s });
+        const long = formatTime(input, { separator: s, seconds: true });
+        expect(long.startsWith(short)).toBe(true);
+        expect(long.slice(short.length)).toMatch(
+          short.replace(/\D/g, "").length === 4 ? new RegExp(`^${escape(s)}(?:\\d|[0-5]\\d)?$`) : /^$/
+        );
+      })
+    );
+  });
+
+  it("T10 parseTime reads its own output back, and value is HH:MM:SS only with six digits", () => {
+    holds(
+      fc.property(withSeconds, text, (o, input) => {
+        const values = parseTime(String(input), o);
+        expect(values.formattedValue).toBe(formatTime(input, o));
+        expect(parseTime(values.formattedValue, o)).toEqual(values);
+        const digits = values.formattedValue.replace(/\D/g, "");
+        expect(values.seconds).toBe(digits.length === 6 ? Number(digits.slice(4)) : undefined);
+        expect(values.complete).toBe(digits.length === 6);
+        expect(values.value).toBe(
+          digits.length === 6 ? `${digits.slice(0, 2)}:${digits.slice(2, 4)}:${digits.slice(4)}` : ""
+        );
+      })
+    );
+  });
+
+  it("T11 without the option seconds is always undefined", () => {
+    holds(
+      fc.property(options, text, (o, input) => {
+        expect(parseTime(String(input), o).seconds).toBeUndefined();
+      })
+    );
+  });
+});

@@ -5,14 +5,18 @@ import { resolveDigitCaret } from "../utils/digit-format";
 export { collapseTrailingSeparator, digitsBeforeCaret } from "../utils/digit-format";
 
 export function parseTime(formatted: string, options?: TimeFormatOptions): TimeFormatValues {
-  const separator = options?.separator ?? ":";
-  const parts = tokenizeTime(formatted);
-  const formattedValue = buildFormatted(parts, separator);
-  const hours = parts.hours.length === 2 ? parseInt(parts.hours, 10) : undefined;
-  const minutes = parts.minutes.length === 2 ? parseInt(parts.minutes, 10) : undefined;
+  const withSeconds = options?.seconds;
+  const parts = tokenizeTime(formatted, withSeconds);
+  const formattedValue = buildFormatted(parts, options?.separator ?? ":", withSeconds);
+  const read = (pair: string): number | undefined => (pair.length === 2 ? parseInt(pair, 10) : undefined);
+  const hours = read(parts.hours);
+  const minutes = read(parts.minutes);
+  const seconds = read(parts.seconds);
   const value =
-    hours !== undefined && minutes !== undefined ? `${parts.hours}:${parts.minutes}` : "";
-  return { value, formattedValue, complete: value !== "", hours, minutes };
+    hours === undefined || minutes === undefined || (withSeconds && seconds === undefined)
+      ? ""
+      : `${parts.hours}:${parts.minutes}${withSeconds ? `:${parts.seconds}` : ""}`;
+  return { value, formattedValue, complete: value !== "", hours, minutes, seconds };
 }
 
 export function resolveCaret(
