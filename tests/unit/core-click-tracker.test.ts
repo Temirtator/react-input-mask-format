@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { watchClick } from "../../src/core/click-tracker";
 
 function setup(value: string) {
@@ -12,7 +12,12 @@ function mouseUp(x: number, y: number) {
   document.dispatchEvent(new MouseEvent("mouseup", { clientX: x, clientY: y }));
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   document.body.innerHTML = "";
 });
 
@@ -24,6 +29,27 @@ describe("watchClick", () => {
     input.focus();
     input.setSelectionRange(3, 3);
     mouseUp(12, 10);
+    expect(onQuickClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores a click held longer than 300 ms", () => {
+    const input = setup("+7 (777) ___-__-__");
+    const onQuickClick = vi.fn();
+    watchClick(input, { clientX: 10, clientY: 10 }, onQuickClick);
+    input.focus();
+    input.setSelectionRange(3, 3);
+    vi.advanceTimersByTime(301);
+    mouseUp(10, 10);
+    expect(onQuickClick).not.toHaveBeenCalled();
+  });
+
+  it("allows up to 300 ms when the pointer barely moved", () => {
+    const input = setup("+7 (777) ___-__-__");
+    const onQuickClick = vi.fn();
+    watchClick(input, { clientX: 10, clientY: 10 }, onQuickClick);
+    input.focus();
+    vi.advanceTimersByTime(250);
+    mouseUp(14, 10);
     expect(onQuickClick).toHaveBeenCalledTimes(1);
   });
 
