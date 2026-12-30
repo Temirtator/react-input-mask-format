@@ -141,7 +141,9 @@ export function createMaskController(config: MaskConfig): MaskController {
     const { value } = getInputState();
     if (!isInputFocused(input) && !config.maskUtils.isValueFilled(value)) {
       watchClick(input, event, () => {
-        tracker.set(decideClickSelection(config, lastValue, getInputSelection(input!)));
+        const selection = decideClickSelection(config, lastValue, getInputSelection(input!));
+        tracker.set(selection);
+        return selection.start !== selection.end;
       });
     }
   }
