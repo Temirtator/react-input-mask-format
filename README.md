@@ -92,6 +92,7 @@ core. `/number`, `/date` and `/card` are separate entry points of 1.7 kB, 2.0 kB
 | [`transform`](#transform) | `"uppercase" \| "lowercase" \| Function` | | Normalize each typed character before the mask test |
 | [`formatChars`](#formatchars) | `Record<string, RegExp>` | | Custom tokens beyond `9`, `a`, `*` |
 | [`beforeMaskedStateChange`](#beforemaskedstatechange) | `Function` | | Adjust value and selection before they are applied |
+| [`incompleteMessage`](#incompletemessage) | `string` | | Browser validation message while the mask is not complete |
 | [`children`](#children) | `ReactElement` | | Render another input component |
 
 ### `mask`
@@ -188,6 +189,25 @@ function beforeMaskedStateChange({ nextState }) {
 <InputMask mask="99/99/99" maskPlaceholder={null} beforeMaskedStateChange={beforeMaskedStateChange} />
 ```
 
+### `incompleteMessage`
+
+Makes the browser treat a partly filled field as invalid, with this text as the message: the form is not
+submitted, the browser shows the message at the field, and `:invalid` matches. With `required`, an empty field is
+invalid too, also while it shows the template or a prefix, which the native `required` check alone lets through.
+
+```jsx
+<form onSubmit={save}>
+  <InputMask {...kzPhone} name="phone" required incompleteMessage="Enter all 10 digits of the number" />
+  <button>Send</button>
+</form>
+```
+
+It uses `input.setCustomValidity`, so the field reports it through `validity.customError`, `validationMessage`
+and `checkValidity()`. Without `required`, an empty field stays valid. Leave the option out and the library never
+touches the field's validity. Not for masks without a fixed length such as `iban`, where a shorter value is
+complete: use the validator there. A value written to the input by a script without an event
+([form libraries](#values-written-by-form-libraries)) is checked at the next focus, blur or edit.
+
 ### `children`
 
 Render another component instead of `<input>`. The child must forward its ref to the `<input>` (or to a
@@ -208,7 +228,7 @@ the child forwards to.
 ## `useMask` hook
 
 Masks your own `<input>` through a ref callback. Options: `mask`, `maskPlaceholder`, `alwaysShowMask`,
-`formatChars`, `transform`, `beforeMaskedStateChange`.
+`formatChars`, `transform`, `beforeMaskedStateChange`, `incompleteMessage`.
 
 ```tsx
 const ref = useMask({ mask: "+7 (999) 999-99-99", maskPlaceholder: "_" });
@@ -775,8 +795,9 @@ renders the value through the component. `useForm({ defaultValues })` is formatt
 ### `required` with a visible template
 
 While the template is shown (`alwaysShowMask`, or a focused empty field with a prefix such as `+7 (`), the input's
-value is not empty, so the native `required` attribute does not reject it. Validate with
-`isMaskComplete(value, preset)` instead.
+value is not empty, so the native `required` attribute does not reject it. Add
+[`incompleteMessage`](#incompletemessage), which makes the browser reject it, or validate with
+`isMaskComplete(value, preset)`.
 
 ### Autofill
 
