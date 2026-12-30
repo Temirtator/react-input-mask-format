@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `unformatMask(value, preset)` returns only the characters typed into the slots of a mask, without fixed
+  characters and placeholders: `unformatMask("12/05/2024", { mask: "99/99/9999" })` gives `"12052024"`,
+  `unformatMask("123-456-789 01", ruSnils)` gives `"12345678901"`. It is the inverse of `formatMask`.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
