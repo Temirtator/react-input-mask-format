@@ -24,6 +24,9 @@
 - README: recipes for validating masked fields with Zod, Valibot and Yup schemas (`isMaskComplete` and the
   validators as checks, a phone stored as digits, a number field with `z.number()`), with `zodResolver` for
   react-hook-form.
+- `incompleteMessage` on `InputMask` and `useMask`: the browser treats a partly filled field as invalid, with that
+  text as the validation message (`setCustomValidity`), so the form is not submitted and `:invalid` matches. With
+  `required`, a field that shows only its template or prefix is invalid too, which the native check lets through.
 
 ## 3.0.0
 

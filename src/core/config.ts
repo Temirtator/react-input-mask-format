@@ -23,6 +23,7 @@ export interface MaskConfig {
   maskPlaceholder: string | null;
   alwaysShowMask: boolean;
   beforeMaskedStateChange?: BeforeMaskedStateChangeFn;
+  incompleteMessage?: string;
 }
 
 export interface ResolveMaskOptions {
@@ -34,6 +35,7 @@ export interface ResolveMaskOptions {
   transform?: Transform;
   beforeMaskedStateChange?: BeforeMaskedStateChangeFn;
   beforeMaskedValueChange?: BeforeMaskedValueChangeFn;
+  incompleteMessage?: string;
 }
 
 export function resolveMaskConfig(options: ResolveMaskOptions): MaskConfig {
@@ -45,7 +47,8 @@ export function resolveMaskConfig(options: ResolveMaskOptions): MaskConfig {
     formatChars,
     transform,
     beforeMaskedStateChange: beforeMaskedStateChangeOption,
-    beforeMaskedValueChange
+    beforeMaskedValueChange,
+    incompleteMessage
   } = options;
 
   if (maskChar !== undefined) {
@@ -93,5 +96,5 @@ export function resolveMaskConfig(options: ResolveMaskOptions): MaskConfig {
     beforeMaskedStateChange = createBeforeMaskedStateChangeAdapter(beforeMaskedValueChange, v2MaskOptions);
   }
 
-  return { maskUtils, maskPlaceholder, alwaysShowMask, beforeMaskedStateChange };
+  return { maskUtils, maskPlaceholder, alwaysShowMask, beforeMaskedStateChange, incompleteMessage };
 }
