@@ -1,7 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { defineConfig } from "tsup";
+import { build, defineConfig } from "tsup";
 
 const clientEntries = ["index", "number", "time", "date", "card"];
 
@@ -17,12 +17,47 @@ const internalProps = [
   "ranges", "lengths", "gaps", "asciiDigits"
 ];
 
-async function writeClientBoundaries(): Promise<void> {
-  await mkdir("dist/rsc", { recursive: true });
+const pureEntries: Record<string, string> = {
+  index: "src/pure.ts",
+  number: "src/number/pure.ts",
+  time: "src/time/pure.ts",
+  date: "src/date/pure.ts",
+  card: "src/card/pure.ts"
+};
+
+const mangleProps = new RegExp(`^(${internalProps.join("|")})$`);
+
+async function exportNames(file: string): Promise<string[]> {
+  return Object.keys(await import(`${pathToFileURL(resolve(file)).href}?t=${Date.now()}`)).sort();
+}
+
+async function writeServerEntries(): Promise<void> {
+  await build({
+    config: false,
+    entry: Object.fromEntries(clientEntries.map(entry => [`${entry}.pure`, pureEntries[entry]])),
+    outDir: "dist/rsc",
+    format: ["esm"],
+    outExtension: () => ({ js: ".js" }),
+    splitting: false,
+    sourcemap: true,
+    clean: false,
+    silent: true,
+    target: "es2020",
+    esbuildOptions(options) {
+      options.mangleProps = mangleProps;
+    }
+  });
   for (const entry of clientEntries) {
-    const url = `${pathToFileURL(resolve(`dist/${entry}.js`)).href}?t=${Date.now()}`;
-    const names = Object.keys(await import(url)).sort();
-    await writeFile(`dist/rsc/${entry}.js`, `"use client";\nexport { ${names.join(", ")} } from "../${entry}.js";\n`);
+    const pure = await exportNames(`dist/rsc/${entry}.pure.js`);
+    const client = (await exportNames(`dist/${entry}.js`)).filter(name => !pure.includes(name));
+    await writeFile(
+      `dist/rsc/${entry}.client.js`,
+      `"use client";\nexport { ${client.join(", ")} } from "../${entry}.js";\n`
+    );
+    await writeFile(
+      `dist/rsc/${entry}.js`,
+      `export { ${client.join(", ")} } from "./${entry}.client.js";\nexport { ${pure.join(", ")} } from "./${entry}.pure.js";\n`
+    );
   }
 }
 
@@ -43,7 +78,7 @@ export default defineConfig({
   target: "es2020",
   external: ["react"],
   esbuildOptions(options) {
-    options.mangleProps = new RegExp(`^(${internalProps.join("|")})$`);
+    options.mangleProps = mangleProps;
   },
-  onSuccess: writeClientBoundaries
+  onSuccess: writeServerEntries
 });

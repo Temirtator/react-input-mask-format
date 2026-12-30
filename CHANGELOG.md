@@ -39,6 +39,12 @@
 ### Changed
 - The e2e suite runs in WebKit as a required CI job, next to Chromium and Firefox, and the README lists the
   supported browsers. `package.json` has a matching `browserslist`.
+- The functions of the component entries can be called in React Server Components, Server Actions and route
+  handlers: `formatMask`, `isMaskComplete`, `formatNumber`, `parseNumber`, `formatDate`, `parseDate`, `formatTime`,
+  `parseTime`, `formatCardNumber`, `detectCardBrand`, `isCardExpired` and the other `format*` / `parse*` helpers,
+  and `defaultFormatChars` / `extendedFormatChars` can be read. Before, the whole entry was a `"use client"`
+  boundary under the `react-server` condition, and Next.js failed with "Attempted to call formatMask() from the
+  server". Components and hooks stay client references.
 
 ## 3.0.0
 

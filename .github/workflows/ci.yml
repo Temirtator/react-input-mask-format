@@ -100,6 +100,7 @@ jobs:
           npm i --no-save --no-audit --no-fund ./react-input-mask-format-*.tgz
           react@${{ matrix.react }} react-dom@${{ matrix.react }} @types/react@${{ matrix.react }} typescript@5
       - run: node entries.mjs && node entries.cjs
+      - run: node server.mjs
       - run: node ssr.cjs
       - run: ./types.sh
       - if: matrix.react == '19'
@@ -114,6 +115,9 @@ jobs:
         run: npx next build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      - if: matrix.react == '19'
+        working-directory: smoke/next
+        run: grep -F '+7 (701) 123-45-67|true|9a*|1,234.50|1234.50|12.05.2024|2024-05-12|09:05|09:05|4111 1111 1111 1111|visa|true' .next/server/app/index.html
 
   pages-build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'

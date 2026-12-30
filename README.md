@@ -35,12 +35,30 @@ JavaScript number of `1e21` or more uses `BigInt`, which Safari has from 14. IME
 only.
 
 Works with server rendering and the Next.js App Router. Under the `react-server` export condition, which React Server
-Components bundlers use, the component entries (`react-input-mask-format`, `/number`, `/time`, `/date`, `/card`)
-resolve to a `"use client"` boundary, so a Server Component can render them; event handlers such as `onChange` still
-have to come from a Client Component, and the functions of those entries (`formatNumber`, `formatMask`, `parseDate`,
-…) can only be called in one. Other bundlers get the plain modules without the directive, so Vite and Rollup
-print no "module level directives" warning. `/presets` and `/validators` contain no React code and work on the server
-as they are.
+Components bundlers use, the components and hooks of `react-input-mask-format`, `/number`, `/time`, `/date` and
+`/card` resolve to a `"use client"` boundary, so a Server Component can render them; event handlers such as
+`onChange` still have to come from a Client Component. The functions of those entries (`formatMask`,
+`isMaskComplete`, `formatNumber`, `parseNumber`, `formatDate`, `formatTime`, `formatCardNumber`, `detectCardBrand`,
+…) are plain server code there, so a Server Component, a Server Action or a route handler can call them:
+
+```tsx
+import InputMask, { formatMask } from "react-input-mask-format";
+import { kzPhone } from "react-input-mask-format/presets";
+import { formatNumber } from "react-input-mask-format/number";
+
+export default async function Page() {
+  const order = await getOrder();
+  return (
+    <>
+      <p>{formatMask(order.phone, kzPhone)} · {formatNumber(order.total, { thousandSeparator: " " })}</p>
+      <InputMask {...kzPhone} name="phone" defaultValue={order.phone} />
+    </>
+  );
+}
+```
+
+Other bundlers get the plain modules without the directive, so Vite and Rollup print no "module level directives"
+warning. `/presets` and `/validators` contain no React code and work on the server as they are.
 
 ## Quick start
 
