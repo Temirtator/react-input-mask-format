@@ -215,7 +215,7 @@
     },
     {
       "path": "dist/number.js",
-      "limit": "2.85 KB"
+      "limit": "3.2 KB"
     },
     {
       "path": "dist/time.js",
@@ -246,6 +246,12 @@
       "path": "dist/number.js",
       "import": "{ formatNumber }",
       "limit": "0.9 KB"
+    },
+    {
+      "name": "number { numberLocale }",
+      "path": "dist/number.js",
+      "import": "{ numberLocale }",
+      "limit": "0.4 KB"
     },
     {
       "name": "number { useNumberFormat }",

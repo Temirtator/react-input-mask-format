@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `numberLocale(locale, { currency, currencyDisplay, percent })` in `react-input-mask-format/number` returns the
+  number options of a locale, read from `Intl.NumberFormat`: separators, the currency sign and its place, and the
+  fraction digits of the currency. `<NumberFormat {...numberLocale("de-DE", { currency: "EUR" })} />` shows
+  `1.234,50 €`; `formatNumber(1234.5, numberLocale("en-US", { currency: "USD" }))` gives `$1,234.50`.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
