@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Document presets and validators for three countries outside the CIS. United States: `usSsn`, `usEin`, `usZip`,
+  `usZipPlus4` and `isValidUsSsn` (structure). Turkey: `trTckn`, `trVkn`, `trIban`, `trPostal` and `isValidTrTckn`,
+  `isValidTrVkn`, `isValidTrIban`. Poland: `plPesel`, `plNip`, `plRegon`, `plIban`, `plPostal` and
+  `isValidPlPesel` (check digit and birth date), `isValidPlNip`, `isValidPlRegon` (9 or 14 digits),
+  `isValidPlIban`.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.

@@ -7,5 +7,8 @@ export * from "./by";
 export * from "./tj";
 export * from "./am";
 export * from "./az";
+export * from "./us";
+export * from "./tr";
+export * from "./pl";
 export * from "./vin";
 export * from "./iban";

@@ -44,7 +44,11 @@
     "time",
     "hook",
     "typescript",
-    "iban"
+    "iban",
+    "ssn",
+    "pesel",
+    "nip",
+    "tckn"
   ],
   "peerDependencies": {
     "react": ">=17.0.0"
@@ -207,11 +211,11 @@
     },
     {
       "path": "dist/presets.js",
-      "limit": "1.9 KB"
+      "limit": "2.3 KB"
     },
     {
       "path": "dist/validators.js",
-      "limit": "2 KB"
+      "limit": "2.4 KB"
     },
     {
       "path": "dist/number.js",
@@ -276,6 +280,12 @@
       "path": "dist/card.js",
       "import": "{ CardNumberFormat }",
       "limit": "2.25 KB"
+    },
+    {
+      "name": "validators { isValidPlPesel }",
+      "path": "dist/validators.js",
+      "import": "{ isValidPlPesel }",
+      "limit": "0.35 KB"
     },
     {
       "name": "presets { kzPhone }",
