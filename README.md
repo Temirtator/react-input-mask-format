@@ -63,16 +63,17 @@ archived. Its 2.x uses `findDOMNode`, which React 19 removed. This fork is:
 |---|---|---|---|---|---|
 | Last release | 2026 | 2018 | 2024 | 2026 | 2024 |
 | Bundled TypeScript types | ✓ | — | ✓ | ✓ | ✓ |
-| Main component, min+gzip | 5.8 kB | 4.8 kB | 17.5 kB | 6.8 kB | 5.4 kB |
+| Main component, min+gzip | 6.3 kB | 4.8 kB | 17.5 kB | 6.8 kB | 5.4 kB |
 | Numbers and currency | ✓ | — | ✓ | ✓ | — |
 | Dates with day/month clamping | ✓ | — | ✓ | — | — |
 | Card numbers with brand detection | ✓ | — | — | — | — |
 | Country presets and validators | ✓ | — | — | — | — |
 | Hook for your own `<input>` | ✓ | — | ✓ | — | ✓ |
 
-Sizes: each main component bundled with `esbuild --minify`, `react` external, then gzipped, on 2026-11-03.
+Sizes: each main component bundled with `esbuild --minify`, `react` external, then gzipped, on 2026-12-30
+(3.0.0 against `react-input-mask` 2.0.4, `react-imask` 7.6.1, `react-number-format` 5.4.5, `@react-input/mask` 2.0.4).
 `react-number-format` counts `NumericFormat` and `PatternFormat`; `react-imask` includes the whole `imask`
-core. `/number`, `/date` and `/card` are separate entry points of 1.7 kB, 2.0 kB and 2.4 kB.
+core. `/number`, `/date` and `/card` are separate entry points of 2.7 kB, 2.4 kB and 2.5 kB.
 
 ## Contents
 
