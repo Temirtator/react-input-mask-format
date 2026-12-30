@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- README: recipes for validating masked fields with Zod, Valibot and Yup schemas (`isMaskComplete` and the
+  validators as checks, a phone stored as digits, a number field with `z.number()`), with `zodResolver` for
+  react-hook-form.
+
 ## 3.0.0
 
 One larger update. See "Upgrading from 2.x to 3.0" in the README for what to check.
