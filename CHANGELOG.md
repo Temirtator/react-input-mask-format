@@ -20,6 +20,7 @@
   switches to these countries when such a number is pasted.
 - Demo: the playground keeps its settings in the address (`#playground?mask=aa-99&transform=uppercase`), and
   "Copy link" copies it, so a mask can be shared or attached to an issue.
+- A short guide in Russian, `README.ru.md`, linked from the top of the README.
 
 ## 3.0.0
 
