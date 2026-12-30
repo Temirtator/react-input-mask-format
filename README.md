@@ -432,6 +432,50 @@ Ukrainian long-distance `8` is skipped when pasted or passed as `value`, but not
 numbers such as `800 …` start with 8. Typed key by key into an
 empty field, the country code is read as the operator code, as with `uzPhone`; pasting works.
 
+### United States
+
+Documents and postal codes; no phone preset.
+
+| export | mask | example |
+| --- | --- | --- |
+| `usSsn` | `999-99-9999` | `123-45-6789` |
+| `usEin` | `99-9999999` | `12-3456789` |
+| `usZip` | `99999` | `90210` |
+| `usZipPlus4` | `99999-9999` | `90210-1234` |
+
+`isValidUsSsn` checks the structure only (an SSN has no check digit): the first group is not `000`, `666` or
+`900`–`999`, the second is not `00`, the third is not `0000`. It cannot tell whether a number was ever issued.
+There is no EIN validator: the IRS publishes no checksum and its list of prefixes changes.
+
+### Turkey
+
+| export | mask | example |
+| --- | --- | --- |
+| `trTckn` | `99999999999` (first digit 1–9) | `10000000146` |
+| `trVkn` | `9999999999` | `4540536920` |
+| `trIban` | `TR99 9999 9*** **** **** **** **` (uppercase) | `TR33 0006 1005 1978 6457 8413 26` |
+| `trPostal` | `99999` | `34000` |
+
+`trTckn` is the 11-digit T.C. Kimlik No of a person, `trVkn` the 10-digit tax number of a company; a sole
+trader uses the T.C. Kimlik No as the tax number. The `trVkn` checksum follows the algorithm in common use;
+the Revenue Administration has not published one. `trIban` takes digits for the bank code and the reserved
+digit and letters or digits for the 16-character account.
+
+### Poland
+
+| export | mask | example |
+| --- | --- | --- |
+| `plPesel` | `99999999999` | `44051401359` |
+| `plNip` | `999-999-99-99` | `856-734-62-15` |
+| `plRegon` | `999999999` | `192598184` |
+| `plIban` | `PL99 9999 9999 9999 9999 9999 9999` | `PL61 1090 1014 0000 0712 1981 2874` |
+| `plPostal` | `99-999` | `00-950` |
+
+`plNip` shows the `3-3-2-2` grouping used for people and on most forms; companies also write `3-2-2-3`, which
+`isValidPlNip` accepts along with the plain 10 digits. `plRegon` is the 9-digit number; `isValidPlRegon` also
+accepts the 14-digit number of a local unit. `isValidPlPesel` checks the birth date coded in the first six
+digits (months `21`–`32` are 2000–2099) and the check digit.
+
 ### Phone with a country picker
 
 `phonePresets` maps ISO codes (`KZ`, `RU`, `UZ`, `KG`, `BY`, `TJ`, `AM`, `AZ`, `GE`, `MD`, `UA`, `TM`) to the
@@ -545,6 +589,14 @@ luhn("4242 4242 4242 4242");                           // true
 | `isValidAzFin` | structure only (7 characters, no `O`) |
 | `isValidAzVoen` | AZ VÖEN, VÖEN mod-11 checksum |
 | `isValidAzIban` | AZ IBAN, MOD-97 |
+| `isValidUsSsn` | US SSN, structure only (no `000`/`666`/`9xx` area, no `00` group, no `0000` serial) |
+| `isValidTrTckn` | TR T.C. Kimlik No, both check digits |
+| `isValidTrVkn` | TR tax number (VKN), check digit |
+| `isValidTrIban` | TR IBAN, structure and MOD-97 |
+| `isValidPlPesel` | PL PESEL, check digit + birth date |
+| `isValidPlNip` | PL NIP, mod-11 checksum |
+| `isValidPlRegon` | PL REGON, 9 or 14 digits, mod-11 checksum |
+| `isValidPlIban` | PL IBAN, MOD-97 |
 
 `isValidVin` does not verify the check digit: only North American and Chinese VINs are required to carry one,
 so European and Russian-market VINs would be rejected.

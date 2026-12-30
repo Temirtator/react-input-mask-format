@@ -36,6 +36,7 @@ import {
 import type { CardBrand } from "react-input-mask-format/card";
 import { Country } from "./countries";
 import { Playground } from "./playground";
+import { Documents } from "./documents";
 
 const bg = "#0e1420", panel = "#131c2c", line = "#223049", ink = "#f4f8ff", dim = "#6b7f9c", gold = "#FFC800";
 
@@ -372,6 +373,8 @@ function App() {
           <Row label="IBAN" sub="iban · MOD-97"><PresetField preset={iban} testid="iban-any" validate={isValidIban} /></Row>
           <Row label="Телефон + страна" sub="phonePresets · detectPhoneCountry"><CountryPhoneField /></Row>
         </section>
+
+        <Documents />
 
         <section style={{ display: "grid", gap: 9 }}>
           <div style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: dim }}>Tokens &amp; transform</div>
